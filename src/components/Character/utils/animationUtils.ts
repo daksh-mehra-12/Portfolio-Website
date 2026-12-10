@@ -2,6 +2,18 @@ import * as THREE from "three";
 import { GLTF } from "three-stdlib";
 import { eyebrowBoneNames, typingBoneNames } from "../../../data/boneData";
 
+const resetFaceMorphTargets = (character: THREE.Object3D) => {
+  character.traverse((child: any) => {
+    if (
+      child.isMesh &&
+      Array.isArray(child.morphTargetInfluences) &&
+      child.morphTargetInfluences.length > 0
+    ) {
+      child.morphTargetInfluences.fill(0);
+    }
+  });
+};
+
 const setAnimations = (gltf: GLTF) => {
   let character = gltf.scene;
   let mixer = new THREE.AnimationMixer(character);
@@ -9,12 +21,18 @@ const setAnimations = (gltf: GLTF) => {
     const introClip = gltf.animations.find(
       (clip) => clip.name === "introAnimation"
     );
-    const introAction = mixer.clipAction(introClip!);
-    introAction.setLoop(THREE.LoopOnce, 1);
-    introAction.clampWhenFinished = true;
-    introAction.timeScale = 2.4;
-    introAction.play();
-    introAction.time = 2.25;
+    if (introClip) {
+      // Remove any eyelid morph-target tracks from introAnimation so eyes remain wide open
+      introClip.tracks = introClip.tracks.filter(
+        (track) => !track.name.includes("morphTargetInfluences")
+      );
+      const introAction = mixer.clipAction(introClip);
+      introAction.setLoop(THREE.LoopOnce, 1);
+      introAction.clampWhenFinished = true;
+      introAction.timeScale = 2.4;
+      introAction.play();
+      introAction.time = Math.max(0, introClip.duration - 0.05);
+    }
     const clipNames = ["key1", "key2", "key5", "key6"];
     clipNames.forEach((name) => {
       const clip = THREE.AnimationClip.findByName(gltf.animations, name);
@@ -33,25 +51,23 @@ const setAnimations = (gltf: GLTF) => {
       typingAction.play();
       typingAction.timeScale = 1.2;
     }
-    // Evaluate pose immediately so the very first frame shows the seated avatar in place
+    // Evaluate pose immediately so the very first frame shows the seated avatar in place with open eyes
     mixer.update(0.016);
+    resetFaceMorphTargets(character);
   }
   function startIntro() {
     const introClip = gltf.animations.find(
       (clip) => clip.name === "introAnimation"
     );
-    const introAction = mixer.clipAction(introClip!);
-    introAction.clampWhenFinished = true;
-    introAction.timeScale = 2.4;
-    introAction.reset().play();
-    introAction.time = 2.25;
+    if (introClip) {
+      const introAction = mixer.clipAction(introClip);
+      introAction.clampWhenFinished = true;
+      introAction.timeScale = 2.4;
+      introAction.reset().play();
+      introAction.time = Math.max(0, introClip.duration - 0.05);
+    }
     mixer.update(0.016);
-    setTimeout(() => {
-      const blink = gltf.animations.find((clip) => clip.name === "Blink");
-      if (blink) {
-        mixer.clipAction(blink).play().fadeIn(0.4);
-      }
-    }, 600);
+    resetFaceMorphTargets(character);
   }
   function hover(gltf: GLTF, hoverDiv: HTMLDivElement) {
     let eyeBrowUpAction = createBoneAction(

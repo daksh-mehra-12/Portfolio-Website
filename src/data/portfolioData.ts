@@ -1,16 +1,59 @@
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+export interface ProjectArchitectureLayer {
+  label: string;
+  detail: string;
+  tech: string;
+}
+
 export interface Project {
   id: string;
+  slug?: string;
+  legacySlugs?: string[];
   title: string;
   subtitle: string;
+  tagline?: string;
+  corePrinciple?: string;
+  teamNote?: string;
   category: string;
   type: "primary" | "secondary";
+  featured?: boolean;
+  status?: "Deployed" | "Active Development" | "Open Source";
+  hostingProvider?: "Render" | "Vercel + Render";
+  coldStartNote?: string;
   description: string;
+  detailedDescription?: string;
+  problemStatement?: string;
+  proposedSolution?: string;
   disclaimer?: string;
   features: string[];
+  technicalHighlights?: string[];
+  architectureSummary?: string;
+  architectureLayers?: ProjectArchitectureLayer[];
+  workflowSteps?: string[];
+  testingMilestones?: string[];
+  plannedFeatures?: string[];
+  technicalChallenges?: string[];
+  securityAndResponsibleAi?: string[];
+  contributions?: string[];
+  primaryTechnologies?: string[];
   technologies: string[];
+  searchKeywords?: string[];
   githubUrl: string;
+  sourceCodeLabel?: string;
+  documentationUrl?: string;
+  documentationLabel?: string;
+  productionBranchUrl?: string;
+  healthCheckUrl?: string;
   liveUrl?: string;
   image?: string;
+  imageAlt?: string;
+  visualBadgeText?: string;
+  screenshots?: ProjectScreenshot[];
 }
 
 export interface ExperienceItem {
@@ -54,28 +97,39 @@ export const PROFILE_INFO = {
   intro:
     "I build practical applications across artificial intelligence, machine learning, backend development, career technology, and desktop automation.",
   aboutPara:
-    "I am an Artificial Intelligence & Data Science student at JECRC, Jaipur (CGPA: 8.47/10). Driven by a passion for software engineering, Python, and machine learning, I engineer complete applications that bridge intelligent algorithms, robust backend APIs, and responsive user interfaces. I love solving complex computational problems and continuously pushing the boundaries of what practical software can achieve.",
+    "I am an Artificial Intelligence & Data Science student at JECRC, Jaipur (CGPA: 8.54/10). Driven by a passion for software engineering, Python, and machine learning, I engineer complete applications that bridge intelligent algorithms, robust backend APIs, and responsive user interfaces. I love solving complex computational problems and continuously pushing the boundaries of what practical software can achieve.",
   email: "dakshmehra817@gmail.com",
   phone: "+91-9268903379",
   location: "Jaipur, Rajasthan, India",
   college: "Jaipur Engineering College & Research Centre (JECRC), Jaipur",
   degree: "B.Tech in Artificial Intelligence & Data Science",
   graduation: "2027",
-  cgpa: "8.47 / 10",
+  cgpa: "8.54 / 10",
   socials: {
     github: "https://github.com/daksh-mehra-12",
     linkedin: "https://www.linkedin.com/in/daksh-mehra/",
     leetcode: "https://leetcode.com/u/CkddHtBNWB/",
   },
-  resumeUrl: "/Daksh_Mehra_Resume.pdf",
+  resumeUrl: "/assets/aistudio/Daksh_Mehra_Resume_Clickable_4f2cc6ae.pdf",
   resumeFilename: "Daksh_Mehra_Resume.pdf",
 };
 
 export const RESUME_FILE = {
-  url: "/Daksh_Mehra_Resume.pdf",
+  url: "/assets/aistudio/Daksh_Mehra_Resume_Clickable_4f2cc6ae.pdf",
   filename: "Daksh_Mehra_Resume.pdf",
-  label: "Download CV",
+  label: "Download Resume",
+  target: "_blank" as const,
+  rel: "noopener noreferrer" as const,
 };
+
+export function getResumeNewTabProps() {
+  return {
+    href: RESUME_FILE.url,
+    target: RESUME_FILE.target,
+    rel: RESUME_FILE.rel,
+    label: RESUME_FILE.label,
+  };
+}
 
 export async function triggerResumeDownload(
   event?: { preventDefault?: () => void; stopPropagation?: () => void }
@@ -126,109 +180,562 @@ export async function triggerResumeDownload(
 
 export const PROJECTS: Project[] = [
   {
-    id: "aarogya-x",
-    title: "Aarogya X",
-    subtitle: "AI-Powered Antimicrobial Resistance Decision Support System",
-    category: "AI in Healthcare / Decision Support",
+    id: "hirelogix",
+    title: "HireLogix",
+    subtitle: "AI-Powered Career Intelligence Platform",
+    tagline:
+      "Unified AI workspace for resume intelligence, ATS optimization, job matching, and application tracking.",
+    category: "Artificial Intelligence | Full-Stack Development | Career Technology",
     type: "primary",
+    featured: true,
+    status: "Deployed",
+    hostingProvider: "Render",
+    coldStartNote:
+      "Live demo hosted on Render. Initial loading may take longer when the server is inactive.",
     description:
-      "An academic healthcare decision-support research prototype designed for antimicrobial resistance risk prediction, infection-case management, antimicrobial stewardship, adverse drug reaction monitoring, and clinical analytics.",
-    disclaimer:
-      "Academic healthcare research prototype. Not a clinically validated diagnostic or treatment system; accuracy reflects experimental benchmark results.",
+      "An AI-powered career intelligence platform that helps job seekers analyze resumes, evaluate ATS compatibility, discover relevant job opportunities, identify skill gaps, optimize resumes, and manage job applications through a unified intelligent workspace.",
+    detailedDescription:
+      "HireLogix is a full-stack career intelligence platform combining generative AI, natural language processing, PDF/DOCX document parsing, TF-IDF keyword extraction, and intelligent job matching to simplify modern job searches. It supports explainable ATS compatibility scoring, personalized resume tailoring, skill-gap heatmaps, career analytics dashboards, recruiter outreach drafting, resume version management, and downloadable PDF reports backed by Firebase Authentication and user-scoped storage.",
+    problemStatement:
+      "Job seekers routinely submit resumes into Applicant Tracking Systems without visibility into keyword gaps, structural parsing failures, or role-specific alignment—while juggling spreadsheets, separate cover-letter tools, and fragmented outreach workflows.",
+    proposedSolution:
+      "HireLogix unifies document parsing (PDF via unpdf and DOCX via Mammoth), deterministic TF-IDF keyword analysis, and Gemini AI guidance into one authenticated workspace with explainable ATS diagnostics, versioned resume tailoring, and end-to-end application tracking.",
     features: [
-      "Machine-learning-based AMR risk prediction",
-      "Patient and infection-case management",
-      "Clinical dashboards and resistance analytics",
-      "Antimicrobial stewardship workflows",
-      "Adverse drug reaction (ADR) monitoring",
-      "Role-based access control (RBAC) and authentication",
-      "Automated clinical PDF reporting",
+      "AI-powered resume analysis & holographic scanner",
+      "Explainable ATS compatibility scoring & skill-gap analysis",
+      "PDF (unpdf) and DOCX (Mammoth) document parsing",
+      "Intelligent job discovery, matching & application tracker",
+      "Resume tailoring, version management & PDF report export",
+      "Personalized cover letter & recruiter outreach studio",
+      "Interactive career intelligence dashboards (D3 & Recharts)",
+      "Firebase authentication & user-scoped session management",
+    ],
+    technicalHighlights: [
+      "Natural language processing and TF-IDF keyword extraction for resume-to-JD compatibility",
+      "Explainable ATS scoring breaking down keyword coverage, structure, and skill alignment",
+      "Gemini AI (@google/genai) integration for tailored recommendations and outreach drafting",
+      "Interactive skill bubble charts and industry heatmaps built with D3.js, Recharts, and Three.js",
+      "Secure session-based REST API architecture with Express.js and Firebase Authentication",
+      "User-scoped persistence via Cloud Firestore rules and structured JSON database engine",
+      "Client-side PDF report generation via jsPDF and DOCX extraction via Mammoth",
+      "Containerized Docker production deployment on Render with /api/health verification",
+    ],
+    architectureSummary:
+      "React + TypeScript SPA communicates with an Express.js REST API layer that orchestrates PDF/DOCX parsing, TF-IDF NLP scoring, Gemini AI generation, and user-scoped data storage, deployed via Docker on Render.",
+    architectureLayers: [
+      {
+        label: "Frontend & Visual Analytics",
+        detail:
+          "Interactive workspace, holographic resume scanner, D3 skill heatmaps, Recharts dashboards, and jsPDF export.",
+        tech: "React • TypeScript • Vite • Tailwind CSS • D3.js • Recharts • Three.js",
+      },
+      {
+        label: "API & Document Parsing Layer",
+        detail:
+          "Express.js REST endpoints handling PDF/DOCX ingestion, session cookies, and user-scoped workspace queries.",
+        tech: "Node.js • Express.js • unpdf • Mammoth • REST APIs",
+      },
+      {
+        label: "NLP & Generative AI Engine",
+        detail:
+          "TF-IDF keyword extraction, explainable ATS scoring heuristics, and Gemini AI career & outreach assistance.",
+        tech: "Google Gemini AI (@google/genai) • TF-IDF NLP",
+      },
+      {
+        label: "Auth, Storage & Cloud Deployment",
+        detail:
+          "Firebase Auth with Firestore security rules, user-scoped JSON store, and containerized Render web service.",
+        tech: "Firebase Auth • Cloud Firestore • JSON Store • Docker • Render",
+      },
+    ],
+    testingMilestones: [
+      "90 automated tests passed during deployment verification",
+      "Zero reported NPM audit vulnerabilities during the last verified audit",
+      "Successful Docker-based production deployment on Render",
+    ],
+    technicalChallenges: [
+      "Parsing diverse PDF layouts and DOCX formatting reliably into clean structured tokens for ATS analysis.",
+      "Designing explainable ATS scoring so candidates understand why specific keywords or sections affect compatibility.",
+      "Isolating user resumes, saved jobs, and version histories cleanly across sessions; note that the server-side JSON store on ephemeral hosting is non-persistent across container redeployments.",
+    ],
+    securityAndResponsibleAi: [
+      "Enforces Firebase Authentication, user-scoped API queries, and Firestore security rules.",
+      "Synthetic resume data is recommended for public live demos; all AI-generated edits and cover letters require human review before submission.",
     ],
     technologies: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "Vite",
+      "Tailwind CSS",
+      "Firebase",
+      "Cloud Firestore",
+      "Gemini AI",
+      "NLP",
+      "D3.js",
+      "Recharts",
+      "Three.js",
+      "unpdf",
+      "Mammoth (DOCX)",
+      "jsPDF",
+      "REST APIs",
+      "Docker",
+      "Render",
+    ],
+    githubUrl: "https://github.com/daksh-mehra-12/Hirelogix-",
+    productionBranchUrl:
+      "https://github.com/daksh-mehra-12/Hirelogix-/tree/production-deploy",
+    liveUrl: "https://hirelogix-wd54.onrender.com",
+    image: "/images/projects/hirelogix-hero.jpg",
+    screenshots: [
+      {
+        src: "/images/projects/hirelogix-hero.jpg",
+        alt: "HireLogix deployed landing page featuring holographic globe, ATS analysis, and career intelligence entry actions",
+        caption: "Live Workspace Entry — Career Intelligence Platform",
+      },
+      {
+        src: "/images/projects/hirelogix-auth.jpg",
+        alt: "HireLogix candidate login dialog with Firebase email and session authentication",
+        caption: "Candidate Authentication — Firebase & Session Management",
+      },
+    ],
+  },
+  {
+    id: "aarogya-x",
+    title: "AarogyaX",
+    subtitle: "AI-Based Healthcare Intelligence System",
+    tagline:
+      "Multi-model machine learning platform for antimicrobial resistance prediction, stewardship, and clinical analytics.",
+    category:
+      "Artificial Intelligence | Machine Learning | Healthcare Technology | Full-Stack Development",
+    type: "primary",
+    featured: true,
+    status: "Deployed",
+    hostingProvider: "Render",
+    coldStartNote:
+      "Live demo hosted on Render. Initial loading may take longer when the server is inactive.",
+    description:
+      "An AI-powered healthcare intelligence platform combining machine learning-based antimicrobial resistance prediction, clinical decision support, patient management, adverse drug reaction reporting, and healthcare analytics within a unified application.",
+    detailedDescription:
+      "AarogyaX is an integrated healthcare intelligence platform built to support antimicrobial resistance (AMR) risk estimation, antimicrobial stewardship, pharmacovigilance, and structured clinical information management. It compares four supervised machine learning classifiers—Random Forest, Gradient Boosting, Decision Tree, and Logistic Regression—alongside patient & clinical case workflows, antibiogram visualization, medication interaction lookup, vital signs monitoring, adverse drug reaction (ADR) reporting, Gemini-powered healthcare assistance, and automated clinical PDF reporting.",
+    problemStatement:
+      "Antimicrobial resistance tracking, pharmacovigilance reporting, and patient clinical indicators are frequently fragmented across separate systems, making it hard for researchers and trainees to explore ML-based AMR risk patterns alongside stewardship workflows.",
+    proposedSolution:
+      "AarogyaX brings together a multi-model Scikit-learn AMR prediction backend (FastAPI + SQLAlchemy/SQLite), an Express/React clinical web interface, role-based access control, Firebase cloud synchronization, and interactive Recharts analytics inside one containerized full-stack platform.",
+    disclaimer:
+      "AarogyaX is an educational and research-oriented decision-support platform, not a clinically certified diagnostic system.",
+    features: [
+      "Multi-model ML antimicrobial resistance (AMR) risk prediction",
+      "Patient management, clinical case tracking & vital signs monitoring",
+      "Antimicrobial stewardship & antibiogram visualization",
+      "Adverse drug reaction (ADR) reporting & medication interaction checker",
+      "Healthcare analytics dashboard & Gemini-powered AI assistant",
+      "Automated clinical PDF report generation (ReportLab & jsPDF)",
+      "Role-based access control (RBAC), JWT & Firebase Auth",
+      "Cloud Firestore synchronization & cross-user data isolation",
+    ],
+    technicalHighlights: [
+      "Four supervised ML classifiers: Random Forest, Gradient Boosting, Decision Tree, and Logistic Regression",
+      "Structured data preprocessing, feature engineering, model evaluation, and Joblib serialization",
+      "Hybrid FastAPI (Python ML & SQLAlchemy) + Express.js + React 19 / TypeScript full-stack architecture",
+      "SQLite in WAL mode with foreign-key enforcement via SQLAlchemy alongside Cloud Firestore sync",
+      "JWT authentication (PyJWT + Werkzeug password hashing), RBAC, and strict cross-user data isolation",
+      "Interactive clinical dashboards with Radix UI, TanStack React Query, Zod validation, and Recharts",
+      "Containerized Docker deployment on Render with live /api/health endpoint monitoring",
+    ],
+    architectureSummary:
+      "React 19 + TypeScript clinical UI backed by Express.js and a Python FastAPI ML service running four Scikit-learn classifiers, SQLAlchemy/SQLite (WAL) persistence, Firebase Auth/Firestore sync, and Gemini AI assistance.",
+    architectureLayers: [
+      {
+        label: "Clinical Web Interface",
+        detail:
+          "Multi-tenant practitioner portal with AMR prediction forms, antibiograms, ADR logs, and PDF downloads.",
+        tech: "React • TypeScript • Tailwind CSS • Radix UI • Recharts • TanStack Query",
+      },
+      {
+        label: "Backend API & ML Inference",
+        detail:
+          "FastAPI + Express services running 4 Scikit-learn classifiers, feature preprocessing, and ReportLab PDF generation.",
+        tech: "Python • FastAPI • Node.js • Express.js • Scikit-learn • Pandas • NumPy",
+      },
+      {
+        label: "Relational & Cloud Data Layer",
+        detail:
+          "SQLAlchemy ORM on SQLite (WAL mode) paired with Cloud Firestore synchronization and cross-user isolation.",
+        tech: "SQLAlchemy • SQLite • Firebase Auth • Cloud Firestore",
+      },
+      {
+        label: "Security, AI & Cloud Deployment",
+        detail:
+          "JWT tokens, department-level RBAC, Gemini healthcare assistant, and Docker deployment on Render.",
+        tech: "PyJWT • RBAC • Gemini AI • Docker • Render",
+      },
+    ],
+    testingMilestones: [
+      "66 automated tests passed during deployment verification (39 frontend tests, 27 backend tests)",
+      "All four ML models (Random Forest, Gradient Boosting, Decision Tree, Logistic Regression) passed prediction tests",
+      "Zero reported NPM audit vulnerabilities during the last verified audit",
+      "Successfully deployed via Docker on Render with verified /api/health endpoint",
+    ],
+    technicalChallenges: [
+      "Coordinating Python FastAPI ML inference with a React/Express web tier inside a single Docker production image.",
+      "Maintaining strict cross-user workspace isolation across both SQLite relational tables and Cloud Firestore rules.",
+      "Ensuring reliable concurrent SQLite access using WAL journal mode and busy-timeout pragmas.",
+    ],
+    securityAndResponsibleAi: [
+      "Explicitly scoped as an educational and research decision-support prototype—never a clinically certified diagnostic tool.",
+      "Enforces JWT + Firebase Authentication, department-role onboarding, and multi-tenant data isolation.",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
       "Python",
-      "Flask",
+      "FastAPI",
+      "Node.js",
+      "Express.js",
+      "Scikit-learn",
+      "Pandas",
+      "NumPy",
+      "SQLAlchemy",
+      "SQLite",
+      "Firebase",
+      "Cloud Firestore",
+      "Gemini AI",
+      "Tailwind CSS",
+      "Recharts",
+      "ReportLab",
+      "REST APIs",
+      "Docker",
+      "Render",
+    ],
+    githubUrl: "https://github.com/daksh-mehra-12/AarogyaX",
+    productionBranchUrl:
+      "https://github.com/daksh-mehra-12/AarogyaX/tree/production-deploy",
+    healthCheckUrl: "https://aarogyax.onrender.com/api/health",
+    liveUrl: "https://aarogyax.onrender.com",
+    image: "/images/projects/aarogyax-login.jpg",
+    screenshots: [
+      {
+        src: "/images/projects/aarogyax-login.jpg",
+        alt: "AarogyaX live clinical portal login screen with bioinformatics DNA helix and AI-based AMR prediction branding",
+        caption: "Clinical Portal Login — JWT & Firebase Authentication",
+      },
+      {
+        src: "/images/projects/aarogyax-register.jpg",
+        alt: "AarogyaX multi-tenant practitioner onboarding portal with clinical department role selector",
+        caption: "Practitioner Onboarding — Role-Based Access Control (RBAC)",
+      },
+    ],
+  },
+  {
+    id: "lablens-ai",
+    title: "LabLens AI",
+    subtitle: "AI-Powered Medical Report Decoder",
+    tagline:
+      "Turning complex medical reports into understandable, evidence-based health insights.",
+    corePrinciple: "AI explains. Deterministic rules classify. Doctors diagnose.",
+    teamNote:
+      "Built collaboratively with Team TriLogix for the AAYU 2026 Hackathon (Problem Statement T02 — Report, Decoded) and deployed as a full-stack web platform.",
+    category: "Artificial Intelligence | Healthcare Tech | Full-Stack Web Development",
+    type: "primary",
+    featured: true,
+    status: "Deployed",
+    hostingProvider: "Vercel + Render",
+    coldStartNote:
+      "Backend API hosted on Render (frontend on Vercel). Initial API requests may take longer after backend inactivity.",
+    description:
+      "An evidence-based medical laboratory report decoder that extracts biomarkers from uploaded reports, classifies values strictly against printed reference ranges using deterministic rules, and provides clear AI-generated educational explanations and appointment-ready doctor questions.",
+    detailedDescription:
+      "LabLens AI bridges the comprehension gap between dense clinical laboratory reports and patients. Designed around the non-negotiable architecture principle 'AI explains. Deterministic rules classify. Doctors diagnose.', the platform ingests lab reports, preserves raw extracted values with human-in-the-loop verification, computes In-Range / Below-Range / Above-Range statuses via deterministic rule engines against verified reference intervals, and uses Google Gemini AI solely to generate plain-language educational context and structured questions for upcoming doctor visits.",
+    problemStatement:
+      "Patients routinely receive dense laboratory PDFs filled with medical abbreviations, units, and reference intervals without clear explanations—leading to anxiety, misinterpretation, or reliance on ungrounded general web searches.",
+    proposedSolution:
+      "LabLens AI separates clinical safety from language generation: deterministic backend logic performs all biomarker range classifications, immutable records preserve original lab values and user edits, and Gemini AI delivers traceable, non-diagnostic explanations alongside longitudinal biomarker trends and exportable summaries.",
+    disclaimer:
+      "LabLens AI is an educational health literacy platform, not a diagnostic or clinically certified medical system. Deterministic rules classify printed ranges, AI provides educational context only, and all medical decisions require a licensed doctor.",
+    features: [
+      "Medical lab report PDF ingestion & structured biomarker extraction",
+      "Deterministic rule-based reference interval classification (In / Below / Above Range)",
+      "Gemini AI plain-language educational biomarker explanations",
+      "Appointment-ready doctor question generator & health summary PDFs",
+      "Longitudinal biomarker trend charts & private clinical vault",
+      "Human-in-the-loop extraction verification & immutable audit trail",
+      "Firebase Auth, Cloud Firestore sync & SQLAlchemy/SQLite backend",
+    ],
+    technicalHighlights: [
+      "Strict separation of concerns: deterministic Python rules classify ranges while Gemini AI explains context",
+      "FastAPI backend with Pydantic v2 schema validation, pypdf parsing, and ReportLab PDF generation",
+      "SQLAlchemy ORM on SQLite (WAL mode + full synchronous integrity) with PostgreSQL-compatible schema",
+      "React 19 + TypeScript frontend featuring Recharts biomarker timelines, Three.js visuals, and Vercel hosting",
+      "Dual security layers: Firebase Authentication + Firestore security rules and JWT/bcrypt backend protection",
+      "Split cloud deployment: high-speed Vercel frontend integrated with Render-hosted FastAPI backend",
+    ],
+    architectureSummary:
+      "Decoupled full-stack pipeline: React 19 / TypeScript client on Vercel communicates with a Render-hosted FastAPI backend combining pypdf extraction, deterministic biomarker classification, Gemini AI educational explanations, Firebase Auth/Firestore, and SQLAlchemy/SQLite persistence.",
+    architectureLayers: [
+      {
+        label: "React 19 Frontend (Vercel)",
+        detail:
+          "Clinical vault lock screen, report upload & verification UI, Recharts longitudinal trends, and 3D visual elements.",
+        tech: "React 19 • TypeScript • Vite • Tailwind CSS • Recharts • Three.js",
+      },
+      {
+        label: "FastAPI Backend & Extraction (Render)",
+        detail:
+          "REST endpoints, Pydantic v2 validation, pypdf document parsing, and ReportLab appointment-ready PDF export.",
+        tech: "Python • FastAPI • Uvicorn • Pydantic • pypdf • ReportLab",
+      },
+      {
+        label: "Deterministic Classification + Gemini AI",
+        detail:
+          "Pure rule-based biomarker interval classification paired with constrained Gemini AI educational explanations.",
+        tech: "Deterministic Rules Engine • Google Gemini AI (google-genai)",
+      },
+      {
+        label: "Auth & Dual Persistence Layer",
+        detail:
+          "Firebase Authentication & Cloud Firestore user vaults alongside SQLAlchemy + SQLite (WAL) structured storage.",
+        tech: "Firebase Auth • Cloud Firestore • SQLAlchemy • SQLite • JWT",
+      },
+    ],
+    workflowSteps: [
+      "Upload laboratory report PDF into the private authenticated clinical vault",
+      "Extract biomarker names, numeric measurements, units, and printed reference ranges",
+      "Review and verify extracted values with human-in-the-loop correction support",
+      "Classify every biomarker deterministically (In Range, Below Range, Above Range)",
+      "Generate plain-language educational explanations and doctor consultation questions via Gemini AI",
+      "Track longitudinal biomarker trends across visits and export structured PDF summaries",
+    ],
+    testingMilestones: [
+      "85 total automated tests passed (39 backend pytest tests, 46 frontend tests)",
+      "Zero reported frontend npm audit vulnerabilities at the time of testing",
+      "Successful cloud deployment across Vercel (frontend) and Render (FastAPI backend)",
+    ],
+    technicalChallenges: [
+      "Preventing LLM hallucination on clinical thresholds by isolating all numerical range classifications into deterministic backend rules.",
+      "Handling heterogeneous laboratory report layouts, units, and reference range formats cleanly during PDF extraction.",
+      "Coordinating cross-origin Vercel frontend requests with Render-hosted FastAPI services, Firebase Auth, and Firestore rules.",
+    ],
+    securityAndResponsibleAi: [
+      "Enforces the non-negotiable guardrail: 'AI explains. Deterministic rules classify. Doctors diagnose.'",
+      "Never diagnoses conditions, predicts disease probabilities, or recommends medication changes.",
+      "Protects user archives with Firebase Authentication, tested Firestore security rules, and password/JWT backend hardening.",
+      "Automated test counts validate tested code paths and do not imply clinical certification or exhaustive live-environment verification.",
+    ],
+    contributions: [
+      "Full-stack architecture, FastAPI backend services, deterministic classification workflows, and React/TypeScript UI engineering within Team TriLogix.",
+      "Firebase Authentication & Firestore security rules integration, automated backend/frontend test suites, and Vercel + Render deployment.",
+    ],
+    technologies: [
       "React",
       "TypeScript",
       "Vite",
       "Tailwind CSS",
-      "SQLite",
+      "Python",
+      "FastAPI",
       "SQLAlchemy",
-      "Scikit-learn",
-      "Pandas",
-      "NumPy",
-      "Joblib",
+      "SQLite",
+      "Firebase",
+      "Cloud Firestore",
+      "Gemini AI",
+      "Recharts",
+      "Three.js",
+      "pypdf",
       "ReportLab",
+      "JWT",
+      "Docker",
+      "Vercel",
+      "Render",
     ],
-    githubUrl: "https://github.com/daksh-mehra-12/AarogyaX",
-    image: "/images/placeholder.webp",
+    githubUrl: "https://github.com/daksh-mehra-12/LabLens-AI",
+    healthCheckUrl: "https://lablens-ai-backend-340o.onrender.com/health",
+    liveUrl: "https://lab-lens-ai.vercel.app/",
+    image: "/images/projects/lablens-vault.jpg",
+    screenshots: [
+      {
+        src: "/images/projects/lablens-vault.jpg",
+        alt: "LabLens AI live clinical vault lock screen displaying verified reference intervals and sign-in controls",
+        caption: "Clinical Vault Lock Screen — Privacy-First Authentication",
+      },
+      {
+        src: "/images/projects/lablens-register.jpg",
+        alt: "LabLens AI account setup screen for creating a private clinical archive and health tracking workspace",
+        caption: "Private Clinical Archive — Account Onboarding",
+      },
+    ],
   },
   {
-    id: "hirelogix",
-    title: "HireLogix",
-    subtitle: "AI-Powered Job Discovery, Resume Intelligence & Career Management",
-    category: "Career Tech / Machine Learning & Full Stack",
+    id: "bhumi-ai",
+    slug: "bhumi-ai",
+    legacySlugs: ["nova-ai", "nova", "nova-ai-assistant"],
+    title: "BHUMI AI",
+    subtitle: "Intelligent Personal AI Companion & Desktop Assistant",
+    tagline: "Beyond Conversations, Towards Intelligent Companionship.",
+    category: "Artificial Intelligence | Agentic AI | Desktop Automation",
     type: "primary",
+    featured: true,
+    status: "Active Development",
     description:
-      "An end-to-end career intelligence platform integrating multi-source job discovery, resume parsing, ATS scoring, keyword gap analysis, personalized recruiter outreach generation, and full application pipeline tracking.",
+      "BHUMI AI is a voice-first personal AI companion featuring an interactive anime avatar, hybrid cloud and local intelligence, persistent memory, smart reminders, WhatsApp Web integration, screen OCR and intelligent Windows desktop automation.",
+    detailedDescription:
+      "BHUMI AI is an intelligent personal AI companion designed to go beyond traditional chatbot interactions by combining natural voice conversations, expressive avatar interactions, contextual memory and real-world desktop assistance. The system integrates Google Gemini and optional local Ollama models with a modular FastAPI backend, real-time WebSocket communication, speech recognition, speech synthesis and SQLite-based persistent storage. BHUMI AI supports continuous voice interaction, intelligent reminders, task prioritization, proactive assistance, WhatsApp Web integration, explicit screen OCR and Windows desktop automation while providing configurable privacy, sleep and do-not-disturb controls.",
+    problemStatement:
+      "Conventional chat assistants remain isolated inside browser tabs—lacking continuous voice interaction, expressive companionship, persistent personal context, and safe integration with everyday Windows desktop workflows.",
+    proposedSolution:
+      "BHUMI AI pairs a modular FastAPI backend and real-time WebSocket voice pipeline with hybrid Google Gemini cloud AI and optional local Ollama inference, persistent SQLite memory, an expressive 15-emotion anime companion, and controlled Windows desktop automation.",
     features: [
-      "Multi-source job discovery and aggregation",
-      "Resume parsing and ATS intelligence analysis",
-      "Job matching and keyword gap analysis",
-      "Resume tailoring and optimization suggestions",
-      "Personalized recruiter outreach and cover letter generation",
-      "Kanban application pipeline tracking",
-      "JWT authentication and user-level data isolation",
-      "Interactive analytics career dashboard",
+      "Interactive anime companion with 15 emotional expressions",
+      "Real-time audio-driven lip synchronization",
+      "Wake-word activation and continuous voice interaction",
+      "Voice interruption and echo suppression",
+      "Hybrid Gemini and Ollama AI inference",
+      "Optional offline speech recognition",
+      "Persistent long-term memory",
+      "Natural-language smart reminders",
+      "Recurring reminders and follow-up management",
+      "Intelligent task prioritization",
+      "Context-aware proactive assistance",
+      "WhatsApp Web integration",
+      "Windows desktop and system automation",
+      "Screen capture and OCR",
+      "Floating desktop companion",
+      "Real-time voice and performance diagnostics",
+      "Sleep mode, quiet hours and DND controls",
+      "Optional API authentication and encrypted secret storage",
+    ],
+    technicalHighlights: [
+      "Modular backend architecture",
+      "Asynchronous and multithreaded processing",
+      "Hybrid cloud and local AI inference",
+      "Real-time WebSocket communication",
+      "Streaming AI responses",
+      "Natural-language processing",
+      "Voice activity detection",
+      "Persistent database management",
+      "Contextual memory management",
+      "Desktop automation",
+      "Human-in-the-loop interaction",
+      "Automated regression testing",
+    ],
+    architectureSummary:
+      "Voice-first modular architecture built on FastAPI, WebSockets, WAL SQLite, and non-blocking async/thread-pool workers coordinating hybrid Gemini/Ollama AI inference, Windows desktop automation, and expressive anime companion synthesis.",
+    architectureLayers: [
+      {
+        label: "User Voice/Text Input",
+        detail:
+          "Continuous microphone capture (16 kHz SoundDevice), wake-word activation, barge-in interruption, and multi-mode UI (Immersive Companion, Floating Companion, Control Center).",
+        tech: "HTML5 • CSS3 • JavaScript • SoundDevice • WebRTC VAD • Silero ONNX",
+      },
+      {
+        label: "Speech Recognition",
+        detail:
+          "Real-time voice activity detection, noise gating, echo suppression, and hybrid online/offline speech-to-text decoding.",
+        tech: "Whisper • Vosk • NumPy • SciPy",
+      },
+      {
+        label: "FastAPI Backend",
+        detail:
+          "Non-blocking async REST, SSE streaming, and WebSocket server with bounded worker pools and optional API-token authentication.",
+        tech: "Python • FastAPI • AsyncIO • WebSockets",
+      },
+      {
+        label: "Intelligent Command Router",
+        detail:
+          "Natural-language intent routing with human-in-the-loop confirmation flows, session lifecycle guards, and sleep/DND/quiet-hours policies.",
+        tech: "Python • NLP Routing • Lifecycle & Privacy Controls",
+      },
+      {
+        label: "Gemini / Ollama / Desktop Tools",
+        detail:
+          "Hybrid cloud (Google Gemini) and local (Ollama) streaming inference alongside Windows desktop automation, WhatsApp Web CDP integration, and explicit screen OCR.",
+        tech: "Google Gemini • Ollama • PyAutoGUI • PyWin32 • Windows WinRT OCR • Chrome DevTools Protocol",
+      },
+      {
+        label: "SQLite Memory and Productivity Engine",
+        detail:
+          "WAL-mode SQLite persistent storage for long-term contextual memory, natural-language recurring reminders, priority tasks, follow-ups, and proactive check-ins.",
+        tech: "SQLite • APScheduler • Encrypted Secret Storage • pytest",
+      },
+      {
+        label: "Voice Response and Avatar Animation",
+        detail:
+          "Streaming text-to-speech synthesis driving real-time audio-synchronized lip movement and 15 emotional expressions across immersive and floating desktop companion views.",
+        tech: "Edge TTS • pyttsx3 • WebSockets • Interactive Anime Avatar",
+      },
+    ],
+    plannedFeatures: [
+      "Windows standalone executable (.exe) packaging (Planned)",
+      "Guided Windows installer distribution (Planned)",
+      "Advanced 3D avatar animations and expressive gestures (Planned)",
+      "Public interactive web demo (Planned)",
+    ],
+    securityAndResponsibleAi: [
+      "Designed primarily for local Windows desktop execution with environment-based credential management and optional API-token authentication.",
+      "Includes encrypted secret storage, explicit on-demand screen OCR, configurable memory controls, sleep mode, quiet hours, and Do-Not-Disturb guards.",
+      "WhatsApp Web integration requires an authorized browser session and is not an official WhatsApp API.",
+    ],
+    primaryTechnologies: [
+      "Python",
+      "FastAPI",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "SQLite",
+      "Google Gemini",
+      "Ollama",
+      "WebSockets",
     ],
     technologies: [
       "Python",
       "FastAPI",
-      "React",
-      "Vite",
-      "Tailwind CSS",
-      "SQLAlchemy",
-      "SQLite/PostgreSQL",
-      "JWT",
-      "bcrypt",
-      "JobSpy",
-      "BeautifulSoup",
-      "Requests",
-      "pypdf",
-      "pdfplumber",
-    ],
-    githubUrl: "https://github.com/daksh-mehra-12/Hirelogix-",
-    image: "/images/placeholder.webp",
-  },
-  {
-    id: "nova-ai",
-    title: "NOVA AI",
-    subtitle: "Advanced Modular Desktop Voice Assistant",
-    category: "Voice Assistant & Desktop Automation",
-    type: "primary",
-    description:
-      "A modular desktop voice assistant empowering users with speech-controlled computer automation, intelligent audio processing, hardware monitoring, and everyday productivity utilities.",
-    features: [
-      "Speech recognition and natural text-to-speech engine",
-      "Operating system and file-management automation",
-      "Real-time CPU/RAM hardware monitoring",
-      "Browser, search, and application launch controls",
-      "Weather, live news, and Wikipedia integrations",
-      "Productivity notes, reminders, to-do lists, and Pomodoro timers",
-      "Camera capture and audio recording modules",
-      "Integrated QR-code generation and desktop utility tools",
-    ],
-    technologies: [
-      "Python",
-      "Speech Recognition",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "SQLite",
+      "Google Gemini",
+      "Ollama",
+      "WebSockets",
+      "Whisper",
+      "Vosk",
+      "Edge TTS",
       "pyttsx3",
-      "OpenCV",
-      "sounddevice",
-      "REST APIs",
-      "Threading",
-      "Windows Integration",
+      "NumPy",
+      "SciPy",
+      "SoundDevice",
+      "Silero ONNX",
+      "WebRTC VAD",
+      "APScheduler",
+      "PyAutoGUI",
+      "PyWin32",
+      "Windows WinRT OCR",
+      "AsyncIO",
+      "Chrome DevTools Protocol",
+      "pytest",
     ],
-    githubUrl: "https://github.com/daksh-mehra-12/NOVA-AI",
-    image: "/images/placeholder.webp",
+    searchKeywords: [
+      "BHUMI AI",
+      "bhumi-ai",
+      "Personal AI Companion",
+      "Desktop Assistant",
+      "Agentic AI",
+      "Voice-First AI",
+      "FastAPI",
+      "Google Gemini",
+      "Ollama",
+      "WebSockets",
+      "SQLite",
+      "Windows Desktop Automation",
+      "Screen OCR",
+      "WhatsApp Web Integration",
+    ],
+    githubUrl: "https://github.com/daksh-mehra-12/BHUMI-AI",
+    sourceCodeLabel: "View Source Code",
+    documentationUrl: "https://github.com/daksh-mehra-12/BHUMI-AI#readme",
+    documentationLabel: "View Documentation",
+    imageAlt:
+      "BHUMI AI project illustration depicting the voice-first anime companion pipeline, floating desktop companion, control center, and hybrid Gemini and Ollama architecture",
+    visualBadgeText: "Project Illustration · Voice-First Companion",
   },
   {
     id: "programming-fundamentals",
@@ -236,6 +743,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Algorithms, Core Principles & Problem Solving",
     category: "Computer Science Foundations",
     type: "secondary",
+    status: "Open Source",
     description:
       "A structured repository of foundational algorithms, data structures, and computational implementations in Python and Java focusing on clean code, recursion, and object-oriented design.",
     features: [
@@ -253,6 +761,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Advanced Data Structures & Problem Solving",
     category: "Competitive Programming",
     type: "secondary",
+    status: "Open Source",
     description:
       "Curated solutions to challenging DSA problems spanning dynamic programming, graphs, trees, two-pointer approaches, and backtracking with documented time/space complexity.",
     features: [
@@ -302,7 +811,7 @@ export const EDUCATION: EducationItem[] = [
     degree: "B.Tech — Artificial Intelligence & Data Science",
     institution: "JECRC Foundation, Jaipur",
     period: "2023 – 2027",
-    score: "CGPA: 8.47 / 10",
+    score: "CGPA: 8.54 / 10",
     details:
       "Core curriculum in Machine Learning, Deep Learning, Data Analytics, DBMS, Operating Systems, Data Structures & Algorithms.",
   },
@@ -403,35 +912,170 @@ export type ProjectFilterCategory = "all" | "ai-python" | "primary" | "secondary
 export const FEATURED_TECH_TAGS: string[] = [
   "All",
   "Python",
-  "Scikit-learn",
-  "FastAPI",
-  "Flask",
   "React",
-  "Pandas",
+  "TypeScript",
+  "FastAPI",
+  "Node.js",
+  "Scikit-learn",
+  "Firebase",
+  "Gemini AI",
+  "Ollama",
+  "WebSockets",
+  "Docker",
   "SQLAlchemy",
-  "OpenCV",
   "DSA",
 ];
+
+export const PROJECT_SLUG_ALIASES: Record<string, string> = {
+  "nova-ai": "bhumi-ai",
+  nova: "bhumi-ai",
+  "nova-ai-assistant": "bhumi-ai",
+  "bhumi-ai": "bhumi-ai",
+};
+
+export interface ProjectSlugResolution {
+  project: Project | null;
+  canonicalSlug: string | null;
+  wasRedirected: boolean;
+}
+
+export function resolveProjectBySlug(
+  rawSlug: string | null | undefined,
+  projects: Project[] = PROJECTS
+): ProjectSlugResolution {
+  if (!rawSlug) {
+    return { project: null, canonicalSlug: null, wasRedirected: false };
+  }
+  const normalized = rawSlug.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  if (!normalized) {
+    return { project: null, canonicalSlug: null, wasRedirected: false };
+  }
+
+  const aliased = PROJECT_SLUG_ALIASES[normalized] || normalized;
+  const match =
+    projects.find(
+      (p) =>
+        p.id.toLowerCase() === aliased ||
+        (p.slug && p.slug.toLowerCase() === aliased) ||
+        (p.legacySlugs &&
+          p.legacySlugs.some((legacy) => legacy.toLowerCase() === normalized))
+    ) || null;
+
+  if (!match) {
+    return { project: null, canonicalSlug: null, wasRedirected: false };
+  }
+
+  const canonicalSlug = match.slug || match.id;
+  return {
+    project: match,
+    canonicalSlug,
+    wasRedirected: normalized !== canonicalSlug.toLowerCase(),
+  };
+}
+
+export function parseProjectSlugFromUrl(
+  hash: string = "",
+  search: string = "",
+  pathname: string = ""
+): string | null {
+  const hashMatch = hash.match(/^#\/?projects?\/([a-z0-9-]+)$/i);
+  if (hashMatch?.[1]) {
+    return hashMatch[1].toLowerCase();
+  }
+
+  if (search) {
+    const params = new URLSearchParams(search);
+    const paramSlug = params.get("project");
+    if (paramSlug && paramSlug.trim()) {
+      return paramSlug.trim().toLowerCase();
+    }
+  }
+
+  const pathMatch = pathname.match(/\/projects?\/([a-z0-9-]+)\/?$/i);
+  if (pathMatch?.[1]) {
+    return pathMatch[1].toLowerCase();
+  }
+
+  return null;
+}
+
+export interface PortfolioSeoMetadata {
+  title: string;
+  description: string;
+  keywords: string;
+  ogTitle: string;
+  ogDescription: string;
+}
+
+export const DEFAULT_PORTFOLIO_SEO: PortfolioSeoMetadata = {
+  title: "Daksh Mehra — AI & Data Science Portfolio | BHUMI AI, HireLogix, AarogyaX & LabLens AI",
+  description:
+    "Personal portfolio of Daksh Mehra — AI & Data Science Student and Python Developer featuring BHUMI AI, HireLogix, AarogyaX, and LabLens AI.",
+  keywords:
+    "Daksh Mehra, AI Portfolio, Python Developer, Machine Learning, BHUMI AI, HireLogix, AarogyaX, LabLens AI, FastAPI, Google Gemini, Ollama, Agentic AI",
+  ogTitle: "Daksh Mehra — AI & Data Science Portfolio",
+  ogDescription:
+    "Explore AI, Machine Learning, Agentic AI, and Full-Stack projects by Daksh Mehra including BHUMI AI, HireLogix, AarogyaX, and LabLens AI.",
+};
+
+export function getProjectSeoMetadata(
+  project: Project | null
+): PortfolioSeoMetadata {
+  if (!project) {
+    return DEFAULT_PORTFOLIO_SEO;
+  }
+  const fullTitle = `${project.title} – ${project.subtitle} | ${PROFILE_INFO.name}`;
+  const keywordList = [
+    project.title,
+    project.slug || project.id,
+    project.category,
+    ...(project.searchKeywords || []),
+    ...project.technologies.slice(0, 10),
+    PROFILE_INFO.name,
+  ];
+  const uniqueKeywords = Array.from(new Set(keywordList)).join(", ");
+
+  return {
+    title: fullTitle,
+    description: project.description,
+    keywords: uniqueKeywords,
+    ogTitle: `${project.title} – ${project.subtitle}`,
+    ogDescription: project.tagline
+      ? `${project.tagline} ${project.description}`
+      : project.description,
+  };
+}
 
 export function filterProjects(
   projects: Project[],
   category: ProjectFilterCategory = "all",
   techTag: string = "All"
 ): Project[] {
+  const normalizedTag = techTag.trim().toLowerCase();
   return projects.filter((project) => {
     const matchesCategory =
       category === "all"
         ? true
         : category === "ai-python"
-        ? project.technologies.includes("Python") && project.type === "primary"
+        ? project.type === "primary"
         : project.type === category;
 
     const matchesTech =
-      !techTag || techTag === "All"
+      !normalizedTag || normalizedTag === "all"
         ? true
-        : project.technologies.some(
-            (t) => t.toLowerCase() === techTag.toLowerCase() || t.toLowerCase().includes(techTag.toLowerCase())
-          );
+        : project.technologies.some((t) => {
+            const techLower = t.toLowerCase();
+            if (techLower === normalizedTag || techLower.includes(normalizedTag)) {
+              return true;
+            }
+            if (
+              (normalizedTag === "gemini ai" || normalizedTag === "google gemini") &&
+              techLower.includes("gemini")
+            ) {
+              return true;
+            }
+            return false;
+          });
 
     return matchesCategory && matchesTech;
   });
@@ -1304,29 +1948,145 @@ export function getTimelineMilestones(
   return combined;
 }
 
+export type MarqueeDomainFilter =
+  | "all"
+  | "AI & ML"
+  | "Backend & Data"
+  | "Frontend & CS";
+
 export interface MarqueeSkillItem {
   id: string;
   name: string;
   category: string;
+  domain: "AI & ML" | "Backend & Data" | "Frontend & CS";
+  highlight: string;
   accent: "violet" | "cyan";
 }
 
 export const MARQUEE_SKILLS: MarqueeSkillItem[] = [
-  { id: "python", name: "Python", category: "Core Language", accent: "cyan" },
-  { id: "tensorflow", name: "TensorFlow", category: "Deep Learning", accent: "violet" },
-  { id: "pytorch", name: "PyTorch", category: "Neural Networks", accent: "cyan" },
-  { id: "sql", name: "SQL", category: "Database Query", accent: "violet" },
-  { id: "scikit-learn", name: "Scikit-learn", category: "Machine Learning", accent: "cyan" },
-  { id: "fastapi", name: "FastAPI", category: "Backend API", accent: "violet" },
-  { id: "flask", name: "Flask", category: "Microservices", accent: "cyan" },
-  { id: "pandas", name: "Pandas", category: "Data Engineering", accent: "violet" },
-  { id: "numpy", name: "NumPy", category: "Scientific Computing", accent: "cyan" },
-  { id: "react", name: "React", category: "Frontend UI", accent: "violet" },
-  { id: "typescript", name: "TypeScript", category: "Type-Safe Web", accent: "cyan" },
-  { id: "sqlalchemy", name: "SQLAlchemy", category: "ORM & Persistence", accent: "violet" },
-  { id: "opencv", name: "OpenCV", category: "Computer Vision", accent: "cyan" },
-  { id: "dsa", name: "Data Structures & Algorithms", category: "Core CS", accent: "violet" },
+  {
+    id: "python",
+    name: "Python",
+    category: "Core Language",
+    domain: "AI & ML",
+    highlight: "Core language powering AarogyaX, HireLogix, LabLens AI, and BHUMI AI pipelines",
+    accent: "cyan",
+  },
+  {
+    id: "tensorflow",
+    name: "TensorFlow",
+    category: "Deep Learning",
+    domain: "AI & ML",
+    highlight: "Deep neural network training, model optimization, and inference workflows",
+    accent: "violet",
+  },
+  {
+    id: "pytorch",
+    name: "PyTorch",
+    category: "Neural Networks",
+    domain: "AI & ML",
+    highlight: "Dynamic computation graphs and experimental deep learning architectures",
+    accent: "cyan",
+  },
+  {
+    id: "react",
+    name: "React",
+    category: "Frontend UI",
+    domain: "Frontend & CS",
+    highlight: "Component-driven clinical and career analytics dashboards in Aarogya X & HireLogix",
+    accent: "violet",
+  },
+  {
+    id: "sql",
+    name: "SQL",
+    category: "Database Query",
+    domain: "Backend & Data",
+    highlight: "Relational schema design, indexing, and analytical queries across SQLite & PostgreSQL",
+    accent: "cyan",
+  },
+  {
+    id: "scikit-learn",
+    name: "Scikit-learn",
+    category: "Machine Learning",
+    domain: "AI & ML",
+    highlight: "Antimicrobial resistance (AMR) risk classification & predictive modeling",
+    accent: "violet",
+  },
+  {
+    id: "fastapi",
+    name: "FastAPI",
+    category: "Backend API",
+    domain: "Backend & Data",
+    highlight: "High-throughput asynchronous REST microservices and JWT auth in HireLogix",
+    accent: "cyan",
+  },
+  {
+    id: "flask",
+    name: "Flask",
+    category: "Microservices",
+    domain: "Backend & Data",
+    highlight: "Clinical decision-support backend and RBAC API endpoints in Aarogya X",
+    accent: "violet",
+  },
+  {
+    id: "pandas",
+    name: "Pandas",
+    category: "Data Engineering",
+    domain: "AI & ML",
+    highlight: "Feature engineering, clinical dataset preprocessing, and tabular analytics",
+    accent: "cyan",
+  },
+  {
+    id: "numpy",
+    name: "NumPy",
+    category: "Scientific Computing",
+    domain: "AI & ML",
+    highlight: "Vectorized matrix operations and numerical computing foundations",
+    accent: "violet",
+  },
+  {
+    id: "typescript",
+    name: "TypeScript",
+    category: "Type-Safe Web",
+    domain: "Frontend & CS",
+    highlight: "Strict end-to-end type safety across interactive React/Vite web applications",
+    accent: "cyan",
+  },
+  {
+    id: "sqlalchemy",
+    name: "SQLAlchemy",
+    category: "ORM & Persistence",
+    domain: "Backend & Data",
+    highlight: "User-isolated database persistence and ORM modeling for production APIs",
+    accent: "violet",
+  },
+  {
+    id: "opencv",
+    name: "OpenCV",
+    category: "Computer Vision",
+    domain: "AI & ML",
+    highlight: "Computer vision pipelines and screen/visual capture workflows for desktop intelligence",
+    accent: "cyan",
+  },
+  {
+    id: "dsa",
+    name: "Data Structures & Algorithms",
+    category: "Core CS",
+    domain: "Frontend & CS",
+    highlight: "Trees, graphs, dynamic programming, and complexity-optimized problem solving",
+    accent: "violet",
+  },
 ];
+
+export function filterMarqueeSkills(
+  skills: MarqueeSkillItem[] = MARQUEE_SKILLS,
+  domain: MarqueeDomainFilter = "all"
+): MarqueeSkillItem[] {
+  if (!domain || domain === "all") {
+    return skills;
+  }
+  return skills.filter((item) => item.domain === domain);
+}
 
 export function getMarqueeSkillsTrack(
   skills: MarqueeSkillItem[] = MARQUEE_SKILLS,
@@ -1345,4 +2105,612 @@ export function getMarqueeSkillsTrack(
   return track;
 }
 
+export interface FooterContactData {
+  name: string;
+  role: string;
+  institution: string;
+  location: string;
+  email: string;
+  phone: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  leetcodeUrl: string;
+  resumeUrl: string;
+}
+
+export function getFooterContactData(): FooterContactData {
+  return {
+    name: PROFILE_INFO.name,
+    role: PROFILE_INFO.title,
+    institution: PROFILE_INFO.college,
+    location: PROFILE_INFO.location,
+    email: PROFILE_INFO.email,
+    phone: PROFILE_INFO.phone,
+    linkedinUrl: PROFILE_INFO.socials.linkedin,
+    githubUrl: PROFILE_INFO.socials.github,
+    leetcodeUrl: PROFILE_INFO.socials.leetcode,
+    resumeUrl: RESUME_FILE.url,
+  };
+}
+
+export interface ClickSoundParams {
+  shouldPlay: boolean;
+  primaryFreqHz: number;
+  endFreqHz: number;
+  durationSec: number;
+  peakGain: number;
+  variant: "interactive" | "ambient";
+}
+
+export function getClickSoundParams(
+  isInteractiveTarget: boolean,
+  soundEnabled: boolean = true,
+  prefersReducedMotion: boolean = false
+): ClickSoundParams {
+  if (!soundEnabled) {
+    return {
+      shouldPlay: false,
+      primaryFreqHz: 0,
+      endFreqHz: 0,
+      durationSec: 0,
+      peakGain: 0,
+      variant: isInteractiveTarget ? "interactive" : "ambient",
+    };
+  }
+
+  const gainMultiplier = prefersReducedMotion ? 0.65 : 1;
+
+  if (isInteractiveTarget) {
+    return {
+      shouldPlay: true,
+      primaryFreqHz: 1180,
+      endFreqHz: 340,
+      durationSec: 0.036,
+      peakGain: Number((0.085 * gainMultiplier).toFixed(4)),
+      variant: "interactive",
+    };
+  }
+
+  return {
+    shouldPlay: true,
+    primaryFreqHz: 860,
+    endFreqHz: 260,
+    durationSec: 0.026,
+    peakGain: Number((0.048 * gainMultiplier).toFixed(4)),
+    variant: "ambient",
+  };
+}
+
+export type PortfolioLanguage = "en" | "hi";
+
+export function togglePortfolioLanguage(
+  current: PortfolioLanguage = "en"
+): PortfolioLanguage {
+  return current === "en" ? "hi" : "en";
+}
+
+export const MAIN_SCROLL_SECTION_IDS = [
+  "landingDiv",
+  "about",
+  "what-i-do",
+  "career",
+  "work",
+  "skills-marquee",
+  "tech",
+  "education",
+  "contact",
+  "footer",
+] as const;
+
+export function shouldRevealSection(
+  entryIsIntersecting: boolean,
+  boundingTop: number,
+  viewportHeight: number,
+  prefersReducedMotion: boolean = false
+): boolean {
+  if (prefersReducedMotion) {
+    return true;
+  }
+  if (entryIsIntersecting) {
+    return true;
+  }
+  if (
+    Number.isFinite(boundingTop) &&
+    Number.isFinite(viewportHeight) &&
+    viewportHeight > 0
+  ) {
+    return boundingTop <= viewportHeight * 0.92;
+  }
+  return false;
+}
+
+export interface PortfolioTranslationBundle {
+  langCode: PortfolioLanguage;
+  langLabel: string;
+  switchButtonCode: string;
+  switchButtonTitle: string;
+  nav: {
+    about: string;
+    experience: string;
+    projects: string;
+    skills: string;
+    education: string;
+    contact: string;
+    downloadResume: string;
+    home: string;
+    resume: string;
+  };
+  hero: {
+    greeting: string;
+    roleTitle: string;
+    downloadResume: string;
+    leetcodeProfile: string;
+  };
+  about: {
+    title: string;
+    para: string;
+    btechTitle: string;
+    btechSub: string;
+    standingTitle: string;
+    standingPrefix: string;
+    fullstackTitle: string;
+    fullstackSub: string;
+    locationTitle: string;
+    locationValue: string;
+  };
+  whatIDo: {
+    titleLine1Prefix: string;
+    titleLine1Accent: string;
+    titleLine2Prefix: string;
+    titleLine2Accent: string;
+    skillsetHeading: string;
+    pillars: {
+      title: string;
+      subtitle: string;
+      description: string;
+    }[];
+  };
+  career: {
+    kicker: string;
+    titleMain: string;
+    titleAccent: string;
+    titleSuffix: string;
+    subtitle: string;
+    tabAll: string;
+    tabInternship: string;
+    tabEducation: string;
+    badgeInternship: string;
+    badgeEducation: string;
+    codebase: string;
+  };
+  projects: {
+    kicker: string;
+    titleMain: string;
+    titleAccent: string;
+    subtitle: string;
+    tabAll: string;
+    tabTopAi: string;
+    tabCs: string;
+    filterLabel: string;
+    carouselMode: string;
+    gridMode: string;
+    architectureBtn: string;
+    sourceBtn: string;
+    liveDemoBtn: string;
+    viewDetailsBtn: string;
+    deployedBadge: string;
+    featuredBadge: string;
+  };
+  marquee: {
+    kicker: string;
+    titleMain: string;
+    titleAccent: string;
+    filterAll: string;
+    filterAi: string;
+    filterBackend: string;
+    filterFrontend: string;
+    pause: string;
+    resume: string;
+  };
+  techStack: {
+    badge: string;
+    titleMain: string;
+    titleAccent: string;
+    subtitle: string;
+    allSkills: string;
+    competencies: string;
+  };
+  education: {
+    titleMain: string;
+    titleAccent: string;
+    subtitle: string;
+    academicTitle: string;
+    honorsTitle: string;
+    honorsBadge: string;
+    certsTitle: string;
+    verifiedBadge: string;
+  };
+  contact: {
+    kicker: string;
+    titleMain: string;
+    titleAccent: string;
+    subtitle: string;
+    recruiterBadge: string;
+    copyEmail: string;
+    emailCopied: string;
+    emailNow: string;
+    directChannels: string;
+    officialEmail: string;
+    phoneWhatsapp: string;
+    locationInst: string;
+    officialResumeProfiles: string;
+    downloadOfficialResume: string;
+    sendMessageTitle: string;
+    yourName: string;
+    namePlaceholder: string;
+    yourEmail: string;
+    subject: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    sendBtn: string;
+    formNote: string;
+  };
+  footer: {
+    role: string;
+    bio: string;
+    contactInfoTitle: string;
+    emailLabel: string;
+    phoneLabel: string;
+    locationLabel: string;
+    profilesTitle: string;
+    copy: string;
+    copied: string;
+    allRightsReserved: string;
+    backToTop: string;
+  };
+}
+
+export const PORTFOLIO_TRANSLATIONS: Record<
+  PortfolioLanguage,
+  PortfolioTranslationBundle
+> = {
+  en: {
+    langCode: "en",
+    langLabel: "English",
+    switchButtonCode: "EN / हिं",
+    switchButtonTitle: "Switch language to Hindi (हिंदी)",
+    nav: {
+      about: "ABOUT",
+      experience: "EXPERIENCE",
+      projects: "PROJECTS",
+      skills: "SKILLS",
+      education: "EDUCATION",
+      contact: "CONTACT",
+      downloadResume: "Download Resume",
+      home: "Home",
+      resume: "Resume",
+    },
+    hero: {
+      greeting: "Hello, I'm",
+      roleTitle: "AI & Data Science Student",
+      downloadResume: "Download Resume",
+      leetcodeProfile: "LeetCode Profile",
+    },
+    about: {
+      title: "About Me",
+      para: PROFILE_INFO.aboutPara,
+      btechTitle: "B.Tech AI & Data Science",
+      btechSub: "JECRC Foundation, Jaipur (2023–2027)",
+      standingTitle: "Academic Standing",
+      standingPrefix: "Current CGPA:",
+      fullstackTitle: "Full-Stack & ML Engineering",
+      fullstackSub: "FastAPI, Flask, React, Scikit-learn, SQLAlchemy",
+      locationTitle: "Location",
+      locationValue: PROFILE_INFO.location,
+    },
+    whatIDo: {
+      titleLine1Prefix: "W",
+      titleLine1Accent: "HAT",
+      titleLine2Prefix: "I ",
+      titleLine2Accent: "DO",
+      skillsetHeading: "Skillset & tools",
+      pillars: [
+        {
+          title: "ARTIFICIAL INTELLIGENCE & ML",
+          subtitle: "Predictive Modeling & Healthcare AI",
+          description:
+            "Designing machine learning pipelines for predictive decision support, such as antimicrobial resistance risk assessment, clinical analytics, and resume intelligence algorithms.",
+        },
+        {
+          title: "BACKEND & FULL STACK",
+          subtitle: "High-Performance Microservices & UIs",
+          description:
+            "Building reliable backend services with FastAPI and Flask, architecting relational databases with SQLAlchemy, enforcing JWT security, and delivering responsive React frontends.",
+        },
+        {
+          title: "SYSTEMS & AUTOMATION",
+          subtitle: "Desktop Automation & Web Intelligence",
+          description:
+            "Developing automated workflows, desktop voice assistants, multi-source scrapers using JobSpy and BeautifulSoup, and multithreaded system integrations.",
+        },
+      ],
+    },
+    career: {
+      kicker: "Career & Academic Journey",
+      titleMain: "Experience",
+      titleAccent: "& Education",
+      titleSuffix: "Timeline",
+      subtitle:
+        "A chronological vertical timeline of my AI/Python internship experience and formal academic background in Artificial Intelligence & Data Science.",
+      tabAll: "All Milestones",
+      tabInternship: "Internship Experience",
+      tabEducation: "Educational Background",
+      badgeInternship: "Internship Experience",
+      badgeEducation: "Educational Background",
+      codebase: "Codebase",
+    },
+    projects: {
+      kicker: "Deployed AI, Machine Learning & Full-Stack Showcase",
+      titleMain: "Featured",
+      titleAccent: "Projects",
+      subtitle:
+        "Production-deployed AI platforms and engineering case studies with live demos, architecture breakdowns, testing milestones, and source repositories.",
+      tabAll: "All Showcase",
+      tabTopAi: "Top AI/ML",
+      tabCs: "CS & DSA",
+      filterLabel: "Filter by Tech Stack:",
+      carouselMode: "Carousel",
+      gridMode: "Grid",
+      architectureBtn: "View Project Details",
+      sourceBtn: "GitHub Code",
+      liveDemoBtn: "View Live Demo",
+      viewDetailsBtn: "View Details",
+      deployedBadge: "Live Deployed",
+      featuredBadge: "Featured",
+    },
+    marquee: {
+      kicker: "Technical Expertise · Dynamic Skill Stream",
+      titleMain: "Core AI, Machine Learning &",
+      titleAccent: "Full-Stack Stack",
+      filterAll: "All Expertise",
+      filterAi: "AI & ML",
+      filterBackend: "Backend & Data",
+      filterFrontend: "Frontend & CS",
+      pause: "Pause",
+      resume: "Resume",
+    },
+    techStack: {
+      badge: "Interactive Neural Skill Matrix",
+      titleMain: "Technology",
+      titleAccent: "Stack",
+      subtitle:
+        "Core competencies across programming, machine learning, backend frameworks, and computer science fundamentals.",
+      allSkills: "All Skills",
+      competencies: "competencies",
+    },
+    education: {
+      titleMain: "Education",
+      titleAccent: "& Credentials",
+      subtitle:
+        "Formal education in Artificial Intelligence & Data Science, along with hackathon achievements and industry certifications.",
+      academicTitle: "Academic Background",
+      honorsTitle: "Recognitions & Hackathons",
+      honorsBadge: "Honors",
+      certsTitle: "Certifications",
+      verifiedBadge: "Verified",
+    },
+    contact: {
+      kicker: "Open to Internships & Software / AI Engineering Roles",
+      titleMain: "Contact",
+      titleAccent: "Me",
+      subtitle:
+        "Looking to hire or collaborate on AI, Machine Learning, or Full-Stack Python projects? Send a message below or connect directly via email, LinkedIn, and GitHub.",
+      recruiterBadge: "Direct Recruiter Line",
+      copyEmail: "Copy Email",
+      emailCopied: "Email Copied!",
+      emailNow: "Email Now",
+      directChannels: "Direct Contact Channels",
+      officialEmail: "Official Email",
+      phoneWhatsapp: "Phone / WhatsApp",
+      locationInst: "Location & Institution",
+      officialResumeProfiles: "Official Resume & Profiles",
+      downloadOfficialResume: "Download Official Resume (PDF)",
+      sendMessageTitle: "Send a Message",
+      yourName: "Your Name",
+      namePlaceholder: "Recruiter or Engineering Lead",
+      yourEmail: "Your Email",
+      subject: "Subject",
+      subjectPlaceholder: "Internship Opportunity / Project Inquiry",
+      messageLabel: "Message",
+      sendBtn: "Send Message",
+      formNote:
+        "Validates your email and message before launching your default email client.",
+    },
+    footer: {
+      role: "AI & Data Science Student",
+      bio: "B.Tech in Artificial Intelligence & Data Science at Jaipur Engineering College & Research Centre (JECRC), Jaipur (CGPA: 8.54 / 10). Building intelligent ML systems, Python backends, and full-stack applications.",
+      contactInfoTitle: "Contact Information",
+      emailLabel: "Email Address",
+      phoneLabel: "Phone / WhatsApp",
+      locationLabel: "Location",
+      profilesTitle: "LinkedIn & GitHub Profiles",
+      copy: "Copy",
+      copied: "Copied",
+      allRightsReserved: "All rights reserved.",
+      backToTop: "Top",
+    },
+  },
+  hi: {
+    langCode: "hi",
+    langLabel: "हिंदी (Hindi)",
+    switchButtonCode: "हिं / EN",
+    switchButtonTitle: "Switch language to English",
+    nav: {
+      about: "परिचय",
+      experience: "अनुभव",
+      projects: "प्रोजेक्ट्स",
+      skills: "कौशल",
+      education: "शिक्षा",
+      contact: "संपर्क",
+      downloadResume: "रिज़्यूमे डाउनलोड",
+      home: "होम",
+      resume: "रिज़्यूमे",
+    },
+    hero: {
+      greeting: "नमस्ते, मैं हूँ",
+      roleTitle: "AI और डेटा साइंस छात्र",
+      downloadResume: "रिज़्यूमे डाउनलोड",
+      leetcodeProfile: "लीटकोड प्रोफ़ाइल",
+    },
+    about: {
+      title: "मेरे बारे में",
+      para: "मैं JECRC, जयपुर में आर्टिफिशियल इंटेलिजेंस और डेटा साइंस (B.Tech) का छात्र हूँ (CGPA: 8.54/10)। सॉफ्टवेयर इंजीनियरिंग, Python और मशीन लर्निंग के प्रति समर्पित होकर मैं ऐसे व्यावहारिक अनुप्रयोग बनाता हूँ जो स्मार्ट एल्गोरिदम, मज़बूत बैकएंड API और आधुनिक यूज़र इंटरफ़ेस को जोड़ते हैं।",
+      btechTitle: "बी.टेक — AI और डेटा साइंस",
+      btechSub: "JECRC फाउंडेशन, जयपुर (2023–2027)",
+      standingTitle: "शैक्षणिक प्रदर्शन",
+      standingPrefix: "वर्तमान CGPA:",
+      fullstackTitle: "फुल-स्टैक और ML इंजीनियरिंग",
+      fullstackSub: "FastAPI, Flask, React, Scikit-learn, SQLAlchemy",
+      locationTitle: "स्थान",
+      locationValue: "जयपुर, राजस्थान, भारत",
+    },
+    whatIDo: {
+      titleLine1Prefix: "मेरा ",
+      titleLine1Accent: "कार्य",
+      titleLine2Prefix: "और ",
+      titleLine2Accent: "विशेषज्ञता",
+      skillsetHeading: "प्रमुख कौशल और टूल्स",
+      pillars: [
+        {
+          title: "आर्टिफिशियल इंटेलिजेंस और ML",
+          subtitle: "प्रेडिक्टिव मॉडलिंग और हेल्थकेयर AI",
+          description:
+            "एंटीमाइक्रोबियल रेजिस्टेंस (AMR) जोखिम विश्लेषण, क्लिनिकल एनालिटिक्स और रिज़्यूमे इंटेलिजेंस एल्गोरिदम के लिए मशीन लर्निंग पाइपलाइन का निर्माण।",
+        },
+        {
+          title: "बैकएंड और फुल-स्टैक",
+          subtitle: "हाई-परफॉर्मेंस माइक्रोसर्विसेज़ और UI",
+          description:
+            "FastAPI और Flask के साथ विश्वसनीय बैकएंड सेवाएँ, SQLAlchemy डेटाबेस आर्किटेक्चर, JWT सुरक्षा और रिस्पॉन्सिव React फ्रंटएंड का विकास।",
+        },
+        {
+          title: "सिस्टम्स और ऑटोमेशन",
+          subtitle: "डेस्कटॉप ऑटोमेशन और वेब इंटेलिजेंस",
+          description:
+            "स्वचालित वर्कफ़्लो, पर्सनल AI कंपैनियन व डेस्कटॉप असिस्टेंट (BHUMI AI), JobSpy व BeautifulSoup स्क्रैपर्स और मल्टीथ्रेडेड सिस्टम इंटीग्रेशन का निर्माण।",
+        },
+      ],
+    },
+    career: {
+      kicker: "करियर और शैक्षणिक यात्रा",
+      titleMain: "अनुभव",
+      titleAccent: "और शिक्षा",
+      titleSuffix: "टाइमलाइन",
+      subtitle:
+        "मेरे AI/Python इंटर्नशिप अनुभव और आर्टिफिशियल इंटेलिजेंस एवं डेटा साइंस में औपचारिक शैक्षणिक पृष्ठभूमि की कालानुक्रमिक टाइमलाइन।",
+      tabAll: "सभी चरण",
+      tabInternship: "इंटर्नशिप अनुभव",
+      tabEducation: "शैक्षणिक पृष्ठभूमि",
+      badgeInternship: "इंटर्नशिप अनुभव",
+      badgeEducation: "शैक्षणिक पृष्ठभूमि",
+      codebase: "कोडबेस",
+    },
+    projects: {
+      kicker: "डिप्लॉयड AI, मशीन लर्निंग और फुल-स्टैक शोकेस",
+      titleMain: "प्रमुख",
+      titleAccent: "प्रोजेक्ट्स",
+      subtitle:
+        "लाइव डेमो, तकनीकी आर्किटेक्चर, टेस्टिंग उपलब्धियों और गिटहब सोर्स कोड के साथ फुल-स्टैक AI प्रोजेक्ट्स।",
+      tabAll: "सभी प्रोजेक्ट्स",
+      tabTopAi: "प्रमुख AI/ML",
+      tabCs: "CS और DSA",
+      filterLabel: "टेक स्टैक द्वारा फ़िल्टर करें:",
+      carouselMode: "कैरोसेल",
+      gridMode: "ग्रिड",
+      architectureBtn: "प्रोजेक्ट विवरण देखें",
+      sourceBtn: "गिटहब कोड",
+      liveDemoBtn: "लाइव डेमो देखें",
+      viewDetailsBtn: "विवरण देखें",
+      deployedBadge: "लाइव डिप्लॉयड",
+      featuredBadge: "प्रमुख",
+    },
+    marquee: {
+      kicker: "तकनीकी विशेषज्ञता · गतिशील कौशल प्रवाह",
+      titleMain: "प्रमुख AI, मशीन लर्निंग और",
+      titleAccent: "फुल-स्टैक कौशल",
+      filterAll: "सभी कौशल",
+      filterAi: "AI और ML",
+      filterBackend: "बैकएंड और डेटा",
+      filterFrontend: "फ्रंटएंड और CS",
+      pause: "रोकें",
+      resume: "चलाएँ",
+    },
+    techStack: {
+      badge: "इंटरैक्टिव न्यूरल स्किल मैट्रिक्स",
+      titleMain: "टेक्नोलॉजी",
+      titleAccent: "स्टैक",
+      subtitle:
+        "प्रोग्रामिंग, मशीन लर्निंग, बैकएंड फ्रेमवर्क और कंप्यूटर साइंस के मूल सिद्धांतों में मुख्य दक्षताएँ।",
+      allSkills: "सभी कौशल",
+      competencies: "कौशल",
+    },
+    education: {
+      titleMain: "शिक्षा",
+      titleAccent: "और उपलब्धियाँ",
+      subtitle:
+        "आर्टिफिशियल इंटेलिजेंस और डेटा साइंस में औपचारिक शिक्षा, हैकाथॉन उपलब्धियाँ और उद्योग प्रमाणपत्र।",
+      academicTitle: "शैक्षणिक पृष्ठभूमि",
+      honorsTitle: "सम्मान और हैकाथॉन",
+      honorsBadge: "सम्मान",
+      certsTitle: "प्रमाणपत्र",
+      verifiedBadge: "सत्यापित",
+    },
+    contact: {
+      kicker: "इंटर्नशिप और सॉफ्टवेयर / AI इंजीनियरिंग भूमिकाओं के लिए उपलब्ध",
+      titleMain: "संपर्क",
+      titleAccent: "करें",
+      subtitle:
+        "AI, मशीन लर्निंग या फुल-स्टैक Python प्रोजेक्ट्स पर सहयोग या भर्ती के लिए नीचे संदेश भेजें या सीधे ईमेल, लिंक्डइन और गिटहब के माध्यम से जुड़ें।",
+      recruiterBadge: "सीधा रिक्रूटर संपर्क",
+      copyEmail: "ईमेल कॉपी करें",
+      emailCopied: "ईमेल कॉपी हो गया!",
+      emailNow: "ईमेल भेजें",
+      directChannels: "प्रत्यक्ष संपर्क माध्यम",
+      officialEmail: "आधिकारिक ईमेल",
+      phoneWhatsapp: "फ़ोन / व्हाट्सऐप",
+      locationInst: "स्थान और संस्थान",
+      officialResumeProfiles: "आधिकारिक रिज़्यूमे और प्रोफ़ाइल",
+      downloadOfficialResume: "आधिकारिक रिज़्यूमे डाउनलोड करें (PDF)",
+      sendMessageTitle: "संदेश भेजें",
+      yourName: "आपका नाम",
+      namePlaceholder: "रिक्रूटर या इंजीनियरिंग लीड",
+      yourEmail: "आपका ईमेल",
+      subject: "विषय",
+      subjectPlaceholder: "इंटर्नशिप अवसर / प्रोजेक्ट पूछताछ",
+      messageLabel: "संदेश",
+      sendBtn: "संदेश भेजें",
+      formNote:
+        "आपका डिफ़ॉल्ट ईमेल क्लाइंट खोलने से पहले ईमेल और संदेश की जाँच करता है।",
+    },
+    footer: {
+      role: "AI और डेटा साइंस छात्र",
+      bio: "जयपुर इंजीनियरिंग कॉलेज एंड रिसर्च सेंटर (JECRC), जयपुर में आर्टिफिशियल इंटेलिजेंस और डेटा साइंस में B.Tech (CGPA: 8.54 / 10)। इंटेलिजेंट ML सिस्टम्स, Python बैकएंड और फुल-स्टैक एप्लिकेशन का निर्माण।",
+      contactInfoTitle: "संपर्क जानकारी",
+      emailLabel: "ईमेल पता",
+      phoneLabel: "फ़ोन / व्हाट्सऐप",
+      locationLabel: "स्थान",
+      profilesTitle: "लिंक्डइन और गिटहब प्रोफ़ाइल",
+      copy: "कॉपी",
+      copied: "कॉपी हुआ",
+      allRightsReserved: "सर्वाधिकार सुरक्षित।",
+      backToTop: "ऊपर जाएँ",
+    },
+  },
+};
+
+export function getPortfolioTranslations(
+  lang: PortfolioLanguage = "en"
+): PortfolioTranslationBundle {
+  return PORTFOLIO_TRANSLATIONS[lang] || PORTFOLIO_TRANSLATIONS.en;
+}
 

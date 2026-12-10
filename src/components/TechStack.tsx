@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./styles/TechStack.css";
 import { TECH_CATEGORIES } from "../data/portfolioData";
+import { useLanguage } from "../context/LanguageContext";
 import {
   FiCpu,
   FiServer,
@@ -11,7 +12,6 @@ import {
   FiCheckCircle,
   FiActivity,
 } from "react-icons/fi";
-import SkillsMarquee from "./SkillsMarquee";
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Programming: <FiTerminal />,
@@ -23,6 +23,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 };
 
 const TechStack = () => {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
   const filteredCategories =
@@ -31,20 +32,21 @@ const TechStack = () => {
       : TECH_CATEGORIES.filter((c) => c.name === activeCategory);
 
   return (
-    <div className="techstack-section section-container" id="tech">
+    <div
+      className="techstack-section section-container scroll-reveal-section"
+      id="tech"
+      data-scroll-section="tech"
+    >
       <div className="techstack-container">
         <div className="techstack-header">
           <span className="techstack-live-badge">
             <FiActivity className="techstack-live-icon" />
-            Interactive Neural Skill Matrix
+            {t.techStack.badge}
           </span>
           <h2>
-            Technology <span>Stack</span>
+            {t.techStack.titleMain} <span>{t.techStack.titleAccent}</span>
           </h2>
-          <p className="techstack-subtitle">
-            Core competencies across programming, machine learning, backend
-            frameworks, and computer science fundamentals.
-          </p>
+          <p className="techstack-subtitle">{t.techStack.subtitle}</p>
 
           <div className="techstack-tabs">
             <button
@@ -53,7 +55,7 @@ const TechStack = () => {
               onClick={() => setActiveCategory("All")}
               data-cursor="disable"
             >
-              All Skills
+              {t.techStack.allSkills}
             </button>
             {TECH_CATEGORIES.map((cat) => (
               <button
@@ -71,9 +73,6 @@ const TechStack = () => {
           </div>
         </div>
 
-        {/* Continuous Horizontal Auto-Scrolling Skills Marquee */}
-        <SkillsMarquee />
-
         <div className="techstack-content-wrapper">
           <div className="techstack-grid">
             {filteredCategories.map((category) => (
@@ -89,7 +88,7 @@ const TechStack = () => {
                   <div>
                     <h4>{category.name}</h4>
                     <span className="tech-count">
-                      {category.skills.length} competencies
+                      {category.skills.length} {t.techStack.competencies}
                     </span>
                   </div>
                 </div>

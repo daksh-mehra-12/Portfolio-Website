@@ -4,6 +4,7 @@ import {
   getTimelineMilestones,
   TimelineFilterCategory,
 } from "../data/portfolioData";
+import { useLanguage } from "../context/LanguageContext";
 import { FaGithub, FaGraduationCap } from "react-icons/fa6";
 import {
   FiAward,
@@ -14,6 +15,7 @@ import {
 } from "react-icons/fi";
 
 const Career = () => {
+  const { t } = useLanguage();
   const [activeFilter, setActiveFilter] =
     useState<TimelineFilterCategory>("all");
 
@@ -24,24 +26,22 @@ const Career = () => {
 
   return (
     <section
-      className="career-section section-container"
+      className="career-section section-container scroll-reveal-section"
       id="career"
+      data-scroll-section="career"
       data-testid="vertical-timeline-section"
       aria-label="Internship Experience and Educational Background Timeline"
     >
       <div className="career-container">
         <div className="career-header-block">
           <span className="career-kicker">
-            <FiBriefcase /> Career &amp; Academic Journey
+            <FiBriefcase /> {t.career.kicker}
           </span>
           <h2>
-            Experience <span>&amp; Education</span> Timeline
+            {t.career.titleMain} <span>{t.career.titleAccent}</span>{" "}
+            {t.career.titleSuffix}
           </h2>
-          <p className="career-subtitle">
-            A chronological vertical timeline of my AI/Python internship
-            experience and formal academic background in Artificial Intelligence
-            &amp; Data Science.
-          </p>
+          <p className="career-subtitle">{t.career.subtitle}</p>
 
           {/* Timeline Filter Tabs */}
           <div
@@ -60,7 +60,7 @@ const Career = () => {
               data-testid="timeline-tab-all"
               data-cursor="disable"
             >
-              All Milestones ({allMilestones.length})
+              {t.career.tabAll} ({allMilestones.length})
             </button>
             <button
               type="button"
@@ -73,7 +73,7 @@ const Career = () => {
               data-testid="timeline-tab-internship"
               data-cursor="disable"
             >
-              Internship Experience ({internshipCount})
+              {t.career.tabInternship} ({internshipCount})
             </button>
             <button
               type="button"
@@ -86,7 +86,7 @@ const Career = () => {
               data-testid="timeline-tab-education"
               data-cursor="disable"
             >
-              Educational Background ({educationCount})
+              {t.career.tabEducation} ({educationCount})
             </button>
           </div>
         </div>
@@ -132,7 +132,9 @@ const Career = () => {
                         ) : (
                           <FaGraduationCap />
                         )}
-                        {item.badgeLabel}
+                        {isInternship
+                          ? t.career.badgeInternship
+                          : t.career.badgeEducation}
                       </span>
                       <h4>{item.title}</h4>
                       <h5>{item.organization}</h5>
@@ -164,7 +166,7 @@ const Career = () => {
                           data-cursor="disable"
                           aria-label={`View ${item.organization} codebase on GitHub`}
                         >
-                          <FaGithub /> <span>Codebase</span>
+                          <FaGithub /> <span>{t.career.codebase}</span>
                         </a>
                       )}
                     </div>

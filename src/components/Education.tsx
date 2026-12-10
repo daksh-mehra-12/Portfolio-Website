@@ -1,27 +1,32 @@
 import "./styles/Education.css";
 import { EDUCATION, ACHIEVEMENTS, CERTIFICATIONS } from "../data/portfolioData";
+import { useLanguage } from "../context/LanguageContext";
 import { FiAward, FiBook, FiCheckCircle } from "react-icons/fi";
 import { FaGraduationCap } from "react-icons/fa6";
 
 const Education = () => {
+  const { t } = useLanguage();
+
   return (
-    <div className="education-section section-container" id="education">
+    <div
+      className="education-section section-container scroll-reveal-section"
+      id="education"
+      data-scroll-section="education"
+    >
       <div className="education-container">
         {/* Education Header */}
         <div className="education-header">
           <h2>
-            Education <span>&amp; Credentials</span>
+            {t.education.titleMain} <span>{t.education.titleAccent}</span>
           </h2>
-          <p className="education-subtitle">
-            Formal education in Artificial Intelligence &amp; Data Science, along with hackathon achievements and industry certifications.
-          </p>
+          <p className="education-subtitle">{t.education.subtitle}</p>
         </div>
 
         {/* Education Timeline */}
         <div className="education-block">
           <div className="block-title-row">
             <FaGraduationCap className="block-icon" />
-            <h3>Academic Background</h3>
+            <h3>{t.education.academicTitle}</h3>
           </div>
 
           <div className="edu-cards-grid">
@@ -45,12 +50,12 @@ const Education = () => {
           <div className="credential-column">
             <div className="block-title-row">
               <FiAward className="block-icon" />
-              <h3>Recognitions &amp; Hackathons</h3>
+              <h3>{t.education.honorsTitle}</h3>
             </div>
             <div className="credential-list">
               {ACHIEVEMENTS.map((ach, idx) => (
                 <div className="achievement-card" key={idx} data-cursor="disable">
-                  <div className="ach-badge">Honors</div>
+                  <div className="ach-badge">{t.education.honorsBadge}</div>
                   <h4>{ach.title}</h4>
                   <div className="ach-org">{ach.organization}</div>
                   <p>{ach.description}</p>
@@ -63,7 +68,7 @@ const Education = () => {
           <div className="credential-column">
             <div className="block-title-row">
               <FiBook className="block-icon" />
-              <h3>Certifications</h3>
+              <h3>{t.education.certsTitle}</h3>
             </div>
             <div className="credential-list">
               {CERTIFICATIONS.map((cert, idx) => (
@@ -75,7 +80,9 @@ const Education = () => {
                       <span className="cert-issuer">{cert.issuer}</span>
                     </div>
                   </div>
-                  <span className="cert-verified">Verified</span>
+                  <span className="cert-verified">
+                    {t.education.verifiedBadge}
+                  </span>
                 </div>
               ))}
             </div>

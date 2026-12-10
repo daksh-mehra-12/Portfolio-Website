@@ -35,8 +35,54 @@ import {
   getTopAiMlProjects,
   getTimelineMilestones,
   MARQUEE_SKILLS,
+  filterMarqueeSkills,
   getMarqueeSkillsTrack,
+  getResumeNewTabProps,
+  getFooterContactData,
+  getClickSoundParams,
+  togglePortfolioLanguage,
+  getPortfolioTranslations,
+  MAIN_SCROLL_SECTION_IDS,
+  shouldRevealSection,
+  resolveProjectBySlug,
+  parseProjectSlugFromUrl,
+  getProjectSeoMetadata,
+  DEFAULT_PORTFOLIO_SEO,
 } from "./portfolioData";
+
+test("togglePortfolioLanguage and getPortfolioTranslations toggle cleanly between English (en) and Hindi (hi)", () => {
+  assert.equal(togglePortfolioLanguage("en"), "hi");
+  assert.equal(togglePortfolioLanguage("hi"), "en");
+
+  const en = getPortfolioTranslations("en");
+  const hi = getPortfolioTranslations("hi");
+
+  assert.equal(en.langCode, "en");
+  assert.equal(hi.langCode, "hi");
+  assert.equal(en.hero.greeting, "Hello, I'm");
+  assert.equal(hi.hero.greeting, "नमस्ते, मैं हूँ");
+  assert.equal(en.about.title, "About Me");
+  assert.equal(hi.about.title, "मेरे बारे में");
+  assert.equal(en.nav.downloadResume, "Download Resume");
+  assert.equal(hi.nav.downloadResume, "रिज़्यूमे डाउनलोड");
+});
+
+test("MAIN_SCROLL_SECTION_IDS and shouldRevealSection trigger fade-in animation as sections enter the viewport", () => {
+  assert.equal(MAIN_SCROLL_SECTION_IDS.length, 10);
+  assert.ok(MAIN_SCROLL_SECTION_IDS.includes("landingDiv"));
+  assert.ok(MAIN_SCROLL_SECTION_IDS.includes("about"));
+  assert.ok(MAIN_SCROLL_SECTION_IDS.includes("skills-marquee"));
+  assert.ok(MAIN_SCROLL_SECTION_IDS.includes("contact"));
+
+  // Intersecting entry reveals immediately
+  assert.equal(shouldRevealSection(true, 950, 900, false), true);
+  // Bounding top inside 92% of viewport height reveals
+  assert.equal(shouldRevealSection(false, 780, 900, false), true);
+  // Offscreen below fold stays hidden until scrolled into view
+  assert.equal(shouldRevealSection(false, 1200, 900, false), false);
+  // Reduced motion always reveals immediately
+  assert.equal(shouldRevealSection(false, 2500, 900, true), true);
+});
 
 test("getTerminalTypingFrame cycles through coding languages and tech stacks with typing, pause, and deleting phases", () => {
   assert.ok(HERO_TERMINAL_STACK_SEQUENCES.length >= 4);
@@ -92,11 +138,14 @@ test("Profile info contains authentic Daksh Mehra details and resume download co
   assert.equal(PROFILE_INFO.email, "dakshmehra817@gmail.com");
   assert.equal(PROFILE_INFO.phone, "+91-9268903379");
   assert.equal(PROFILE_INFO.degree, "B.Tech in Artificial Intelligence & Data Science");
-  assert.equal(PROFILE_INFO.cgpa, "8.47 / 10");
+  assert.equal(PROFILE_INFO.cgpa, "8.54 / 10");
   assert.equal(PROFILE_INFO.socials.github, "https://github.com/daksh-mehra-12");
   assert.equal(PROFILE_INFO.socials.linkedin, "https://www.linkedin.com/in/daksh-mehra/");
   assert.equal(PROFILE_INFO.socials.leetcode, "https://leetcode.com/u/CkddHtBNWB/");
-  assert.equal(RESUME_FILE.url, "/Daksh_Mehra_Resume.pdf");
+  assert.equal(
+    RESUME_FILE.url,
+    "/assets/aistudio/Daksh_Mehra_Resume_Clickable_4f2cc6ae.pdf"
+  );
   assert.equal(RESUME_FILE.filename, "Daksh_Mehra_Resume.pdf");
 
   const socials = getRecruiterSocialLinks();
@@ -172,29 +221,122 @@ test("shouldLazyRenderCard gates project card visuals until observed by Intersec
   assert.equal(shouldLazyRenderCard("hirelogix", observed, false), true);
 });
 
-test("Projects contains verified 3 primary projects and 2 secondary projects", () => {
-  assert.equal(PROJECTS.length, 5);
+test("Projects contains 4 primary projects (including BHUMI AI and 3 deployed platforms) and 2 secondary projects", () => {
+  assert.equal(PROJECTS.length, 6);
   const primary = PROJECTS.filter((p) => p.type === "primary");
-  assert.equal(primary.length, 3);
+  assert.equal(primary.length, 4);
 
-  const aarogya = PROJECTS.find((p) => p.id === "aarogya-x");
-  assert.ok(aarogya, "Aarogya X must be present");
-  assert.match(aarogya.disclaimer || "", /Academic healthcare research prototype/i);
-  assert.ok(aarogya.technologies.includes("Python"));
-  assert.ok(aarogya.technologies.includes("Scikit-learn"));
+  const featured = PROJECTS.filter((p) => p.featured);
+  assert.deepEqual(
+    featured.map((p) => p.id),
+    ["hirelogix", "aarogya-x", "lablens-ai", "bhumi-ai"]
+  );
 
   const hirelogix = PROJECTS.find((p) => p.id === "hirelogix");
   assert.ok(hirelogix, "HireLogix must be present");
-  assert.ok(hirelogix.technologies.includes("FastAPI"));
+  assert.equal(hirelogix.liveUrl, "https://hirelogix-wd54.onrender.com");
+  assert.equal(hirelogix.githubUrl, "https://github.com/daksh-mehra-12/Hirelogix-");
+  assert.equal(
+    hirelogix.productionBranchUrl,
+    "https://github.com/daksh-mehra-12/Hirelogix-/tree/production-deploy"
+  );
+  assert.ok(hirelogix.technologies.includes("React"));
+  assert.ok(hirelogix.technologies.includes("Gemini AI"));
+  assert.ok(hirelogix.technologies.includes("Docker"));
+  assert.ok((hirelogix.screenshots?.length ?? 0) >= 2);
+  assert.match(hirelogix.coldStartNote || "", /Render/i);
+  assert.ok(hirelogix.testingMilestones?.some((m) => m.includes("90 automated tests")));
 
-  const nova = PROJECTS.find((p) => p.id === "nova-ai");
-  assert.ok(nova, "NOVA AI must be present");
-  assert.ok(nova.technologies.includes("pyttsx3"));
+  const aarogya = PROJECTS.find((p) => p.id === "aarogya-x");
+  assert.ok(aarogya, "AarogyaX must be present");
+  assert.equal(aarogya.liveUrl, "https://aarogyax.onrender.com");
+  assert.equal(aarogya.githubUrl, "https://github.com/daksh-mehra-12/AarogyaX");
+  assert.equal(aarogya.healthCheckUrl, "https://aarogyax.onrender.com/api/health");
+  assert.match(aarogya.disclaimer || "", /not a clinically certified diagnostic system/i);
+  assert.ok(aarogya.technologies.includes("Python"));
+  assert.ok(aarogya.technologies.includes("FastAPI"));
+  assert.ok(aarogya.technologies.includes("Scikit-learn"));
+  assert.ok((aarogya.screenshots?.length ?? 0) >= 2);
+  assert.ok(aarogya.testingMilestones?.some((m) => m.includes("66 automated tests")));
+
+  const lablens = PROJECTS.find((p) => p.id === "lablens-ai");
+  assert.ok(lablens, "LabLens AI must be present");
+  assert.equal(lablens.liveUrl, "https://lab-lens-ai.vercel.app/");
+  assert.equal(lablens.githubUrl, "https://github.com/daksh-mehra-12/LabLens-AI");
+  assert.equal(
+    lablens.corePrinciple,
+    "AI explains. Deterministic rules classify. Doctors diagnose."
+  );
+  assert.match(lablens.disclaimer || "", /not a diagnostic/i);
+  assert.ok(lablens.technologies.includes("FastAPI"));
+  assert.ok(lablens.technologies.includes("Gemini AI"));
+  assert.ok(lablens.technologies.includes("Firebase"));
+  assert.ok((lablens.workflowSteps?.length ?? 0) >= 5);
+  assert.ok((lablens.architectureLayers?.length ?? 0) >= 4);
+  assert.ok((lablens.screenshots?.length ?? 0) >= 2);
+  assert.ok(lablens.testingMilestones?.some((m) => m.includes("85 total automated tests")));
+
+  const bhumi = PROJECTS.find((p) => p.id === "bhumi-ai");
+  assert.ok(bhumi, "BHUMI AI must be present");
+  assert.equal(bhumi.slug, "bhumi-ai");
+  assert.equal(bhumi.title, "BHUMI AI");
+  assert.equal(bhumi.subtitle, "Intelligent Personal AI Companion & Desktop Assistant");
+  assert.equal(bhumi.tagline, "Beyond Conversations, Towards Intelligent Companionship.");
+  assert.equal(bhumi.category, "Artificial Intelligence | Agentic AI | Desktop Automation");
+  assert.equal(bhumi.status, "Active Development");
+  assert.equal(bhumi.githubUrl, "https://github.com/daksh-mehra-12/BHUMI-AI");
+  assert.equal(bhumi.documentationUrl, "https://github.com/daksh-mehra-12/BHUMI-AI#readme");
+  assert.equal(bhumi.liveUrl, undefined);
+  assert.equal(bhumi.features.length, 18);
+  assert.equal(bhumi.technicalHighlights?.length, 12);
+  assert.equal(bhumi.primaryTechnologies?.length, 9);
+  assert.equal(bhumi.technologies.length, 25);
+  assert.equal(bhumi.architectureLayers?.length, 7);
+  assert.deepEqual(
+    bhumi.architectureLayers?.map((l) => l.label),
+    [
+      "User Voice/Text Input",
+      "Speech Recognition",
+      "FastAPI Backend",
+      "Intelligent Command Router",
+      "Gemini / Ollama / Desktop Tools",
+      "SQLite Memory and Productivity Engine",
+      "Voice Response and Avatar Animation",
+    ]
+  );
+  assert.equal(bhumi.plannedFeatures?.length, 4);
+  assert.equal(PROJECTS.find((p) => p.id === "nova-ai"), undefined);
+});
+
+test("resolveProjectBySlug, parseProjectSlugFromUrl, and getProjectSeoMetadata support bhumi-ai and backward-compatible nova-ai routes", () => {
+  const canonical = resolveProjectBySlug("bhumi-ai");
+  assert.equal(canonical.project?.id, "bhumi-ai");
+  assert.equal(canonical.canonicalSlug, "bhumi-ai");
+  assert.equal(canonical.wasRedirected, false);
+
+  const legacy = resolveProjectBySlug("nova-ai");
+  assert.equal(legacy.project?.id, "bhumi-ai");
+  assert.equal(legacy.canonicalSlug, "bhumi-ai");
+  assert.equal(legacy.wasRedirected, true);
+
+  assert.equal(parseProjectSlugFromUrl("#project/bhumi-ai", "", "/"), "bhumi-ai");
+  assert.equal(parseProjectSlugFromUrl("#project/nova-ai", "", "/"), "nova-ai");
+  assert.equal(parseProjectSlugFromUrl("", "?project=nova-ai", "/"), "nova-ai");
+  assert.equal(parseProjectSlugFromUrl("", "", "/projects/bhumi-ai"), "bhumi-ai");
+
+  const bhumiSeo = getProjectSeoMetadata(canonical.project);
+  assert.match(bhumiSeo.title, /BHUMI AI – Intelligent Personal AI Companion & Desktop Assistant/);
+  assert.match(bhumiSeo.keywords, /bhumi-ai/);
+  assert.match(bhumiSeo.ogDescription, /Beyond Conversations, Towards Intelligent Companionship\./);
+
+  const defaultSeo = getProjectSeoMetadata(null);
+  assert.equal(defaultSeo.title, DEFAULT_PORTFOLIO_SEO.title);
+  assert.match(defaultSeo.description, /BHUMI AI/);
 });
 
 test("filterProjects filters by category and technology tags accurately", () => {
-  assert.equal(filterProjects(PROJECTS, "all", "All").length, 5);
-  assert.equal(filterProjects(PROJECTS, "ai-python", "All").length, 3);
+  assert.equal(filterProjects(PROJECTS, "all", "All").length, 6);
+  assert.equal(filterProjects(PROJECTS, "ai-python", "All").length, 4);
   assert.equal(filterProjects(PROJECTS, "secondary", "All").length, 2);
 
   const scikitProjects = filterProjects(PROJECTS, "all", "Scikit-learn");
@@ -202,8 +344,26 @@ test("filterProjects filters by category and technology tags accurately", () => 
   assert.equal(scikitProjects[0].id, "aarogya-x");
 
   const fastApiProjects = filterProjects(PROJECTS, "all", "FastAPI");
-  assert.equal(fastApiProjects.length, 1);
-  assert.equal(fastApiProjects[0].id, "hirelogix");
+  assert.equal(fastApiProjects.length, 3);
+  assert.deepEqual(
+    fastApiProjects.map((p) => p.id),
+    ["aarogya-x", "lablens-ai", "bhumi-ai"]
+  );
+
+  const geminiProjects = filterProjects(PROJECTS, "all", "Gemini AI");
+  assert.equal(geminiProjects.length, 4);
+  assert.deepEqual(
+    geminiProjects.map((p) => p.id),
+    ["hirelogix", "aarogya-x", "lablens-ai", "bhumi-ai"]
+  );
+
+  const ollamaProjects = filterProjects(PROJECTS, "all", "Ollama");
+  assert.equal(ollamaProjects.length, 1);
+  assert.equal(ollamaProjects[0].id, "bhumi-ai");
+
+  const wsProjects = filterProjects(PROJECTS, "all", "WebSockets");
+  assert.equal(wsProjects.length, 1);
+  assert.equal(wsProjects[0].id, "bhumi-ai");
 
   const pythonProjects = filterProjects(PROJECTS, "all", "Python");
   assert.equal(pythonProjects.length, 5);
@@ -211,6 +371,9 @@ test("filterProjects filters by category and technology tags accurately", () => 
   assert.ok(FEATURED_TECH_TAGS.includes("Python"));
   assert.ok(FEATURED_TECH_TAGS.includes("Scikit-learn"));
   assert.ok(FEATURED_TECH_TAGS.includes("FastAPI"));
+  assert.ok(FEATURED_TECH_TAGS.includes("Gemini AI"));
+  assert.ok(FEATURED_TECH_TAGS.includes("Ollama"));
+  assert.ok(FEATURED_TECH_TAGS.includes("WebSockets"));
 });
 
 test("Experience has HireLogix / JECRC internship with verified technologies", () => {
@@ -225,7 +388,7 @@ test("Experience has HireLogix / JECRC internship with verified technologies", (
 
 test("Education records match verified academic credentials", () => {
   assert.equal(EDUCATION.length, 3);
-  assert.match(EDUCATION[0].score, /8.47/);
+  assert.match(EDUCATION[0].score, /8.54/);
   assert.match(EDUCATION[1].institution, /Bharat National Public School/);
   assert.match(EDUCATION[2].institution, /Happy English School/);
 });
@@ -252,15 +415,19 @@ test("Tech categories cover all 6 required skill groups", () => {
   assert.ok(categoryNames.includes("Core Computer Science"));
 });
 
-test("No placeholder or previous owner text exists in data", () => {
+test("No placeholder, previous owner, or outdated NOVA AI display copy exists in data", () => {
+  const sanitizedProjects = PROJECTS.map(({ legacySlugs: _ignored, ...rest }) => rest);
   const rawData = JSON.stringify({
     PROFILE_INFO,
-    PROJECTS,
+    PROJECTS: sanitizedProjects,
     EXPERIENCES,
     EDUCATION,
     ACHIEVEMENTS,
     CERTIFICATIONS,
     TECH_CATEGORIES,
+    MARQUEE_SKILLS,
+    en: getPortfolioTranslations("en"),
+    hi: getPortfolioTranslations("hi"),
   });
 
   assert.ok(!rawData.includes("Moncy"), "Should not contain 'Moncy'");
@@ -268,6 +435,7 @@ test("No placeholder or previous owner text exists in data", () => {
   assert.ok(!rawData.includes("Lorem ipsum"), "Should not contain 'Lorem ipsum'");
   assert.ok(!rawData.includes("example@mail.com"), "Should not contain 'example@mail.com'");
   assert.ok(!rawData.includes("99999999"), "Should not contain dummy phone");
+  assert.ok(!/nova[\s-]*ai/i.test(rawData), "Should not contain outdated NOVA AI references in visible data");
 });
 
 test("getResponsiveAvatarCameraConfig returns balanced framing across desktop, tablet, and mobile", () => {
@@ -409,14 +577,20 @@ test("validateContactForm validates email and message fields accurately", () => 
   assert.equal(Object.keys(validResult.errors).length, 0);
 });
 
-test("getTopAiMlProjects returns top AI/ML projects with descriptions, technology stacks, and GitHub links without liveUrl", () => {
+test("getTopAiMlProjects returns top AI/ML projects with verified deployed live URLs only for deployed apps", () => {
   const topAiProjects = getTopAiMlProjects();
-  assert.equal(topAiProjects.length, 3);
+  assert.equal(topAiProjects.length, 4);
+
+  const deployedIds = new Set(["hirelogix", "aarogya-x", "lablens-ai"]);
   for (const project of PROJECTS) {
     assert.ok(project.description.length > 20, `${project.title} must have a description`);
     assert.ok(project.technologies.length >= 4, `${project.title} must list its technology stack`);
-    assert.equal(project.liveUrl, undefined, `${project.title} should not have a liveUrl since it is not deployed`);
     assert.ok(project.githubUrl && project.githubUrl.startsWith("https://"), `${project.title} must have a githubUrl`);
+    if (deployedIds.has(project.id)) {
+      assert.ok(project.liveUrl && project.liveUrl.startsWith("https://"), `${project.title} must have a liveUrl`);
+    } else {
+      assert.equal(project.liveUrl, undefined, `${project.title} should not have a liveUrl since it is not deployed`);
+    }
   }
 });
 
@@ -435,15 +609,24 @@ test("getTimelineMilestones combines internship experiences and educational back
   assert.equal(educationItems.length, 3);
   assert.equal(educationItems[0].category, "education");
   assert.match(educationItems[0].title, /Artificial Intelligence & Data Science/);
-  assert.match(educationItems[0].score || "", /8.47/);
+  assert.match(educationItems[0].score || "", /8.54/);
 });
 
-test("MARQUEE_SKILLS and getMarqueeSkillsTrack include Python, TensorFlow, PyTorch, and SQL and duplicate track seamlessly", () => {
+test("MARQUEE_SKILLS, filterMarqueeSkills, and getMarqueeSkillsTrack include Python, TensorFlow, PyTorch, React, and SQL and duplicate track seamlessly", () => {
   const names = MARQUEE_SKILLS.map((s) => s.name);
-  assert.ok(names.includes("Python"));
-  assert.ok(names.includes("TensorFlow"));
-  assert.ok(names.includes("PyTorch"));
+  assert.equal(MARQUEE_SKILLS[0].name, "Python");
+  assert.equal(MARQUEE_SKILLS[1].name, "TensorFlow");
+  assert.equal(MARQUEE_SKILLS[2].name, "PyTorch");
+  assert.equal(MARQUEE_SKILLS[3].name, "React");
   assert.ok(names.includes("SQL"));
+
+  const aiMlSkills = filterMarqueeSkills(MARQUEE_SKILLS, "AI & ML");
+  assert.ok(aiMlSkills.length >= 6);
+  assert.ok(aiMlSkills.every((s) => s.domain === "AI & ML"));
+
+  const backendSkills = filterMarqueeSkills(MARQUEE_SKILLS, "Backend & Data");
+  assert.ok(backendSkills.length >= 4);
+  assert.ok(backendSkills.every((s) => s.domain === "Backend & Data"));
 
   const track = getMarqueeSkillsTrack(MARQUEE_SKILLS, 2);
   assert.equal(track.length, MARQUEE_SKILLS.length * 2);
@@ -451,5 +634,44 @@ test("MARQUEE_SKILLS and getMarqueeSkillsTrack include Python, TensorFlow, PyTor
   assert.equal(track[MARQUEE_SKILLS.length].name, "Python");
 });
 
+test("getResumeNewTabProps configures prominent Download Resume link to open official clickable PDF in a new browser tab", () => {
+  const resumeProps = getResumeNewTabProps();
+  assert.equal(resumeProps.label, "Download Resume");
+  assert.equal(
+    resumeProps.href,
+    "/assets/aistudio/Daksh_Mehra_Resume_Clickable_4f2cc6ae.pdf"
+  );
+  assert.equal(resumeProps.target, "_blank");
+  assert.equal(resumeProps.rel, "noopener noreferrer");
+});
 
+test("getFooterContactData returns verified contact info, email address, and LinkedIn and GitHub profile URLs", () => {
+  const footerData = getFooterContactData();
+  assert.equal(footerData.name, "Daksh Mehra");
+  assert.equal(footerData.email, "dakshmehra817@gmail.com");
+  assert.equal(footerData.phone, "+91-9268903379");
+  assert.equal(footerData.location, "Jaipur, Rajasthan, India");
+  assert.equal(footerData.linkedinUrl, "https://www.linkedin.com/in/daksh-mehra/");
+  assert.equal(footerData.githubUrl, "https://github.com/daksh-mehra-12");
+  assert.equal(
+    footerData.resumeUrl,
+    "/assets/aistudio/Daksh_Mehra_Resume_Clickable_4f2cc6ae.pdf"
+  );
+});
 
+test("getClickSoundParams computes tactile Web Audio click parameters and respects mute state", () => {
+  const interactiveClick = getClickSoundParams(true, true, false);
+  assert.equal(interactiveClick.shouldPlay, true);
+  assert.equal(interactiveClick.variant, "interactive");
+  assert.ok(interactiveClick.primaryFreqHz > interactiveClick.endFreqHz);
+  assert.ok(interactiveClick.peakGain > 0 && interactiveClick.peakGain <= 0.12);
+
+  const ambientClick = getClickSoundParams(false, true, false);
+  assert.equal(ambientClick.shouldPlay, true);
+  assert.equal(ambientClick.variant, "ambient");
+  assert.ok(ambientClick.peakGain < interactiveClick.peakGain);
+
+  const mutedClick = getClickSoundParams(true, false, false);
+  assert.equal(mutedClick.shouldPlay, false);
+  assert.equal(mutedClick.peakGain, 0);
+});

@@ -1,23 +1,21 @@
 import { PropsWithChildren, useEffect, useRef } from "react";
-import { FiDownload, FiFileText, FiTerminal, FiCode } from "react-icons/fi";
+import { FiDownload, FiTerminal, FiCode, FiArrowUpRight } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa6";
 import "./styles/Landing.css";
 import {
   PROFILE_INFO,
-  RESUME_FILE,
-  triggerResumeDownload,
+  getResumeNewTabProps,
   getTerminalTypingFrame,
   HERO_TERMINAL_STACK_SEQUENCES,
 } from "../data/portfolioData";
-
-interface LandingProps extends PropsWithChildren {
-  onOpenResume?: () => void;
-}
+import { useLanguage } from "../context/LanguageContext";
 
 const INITIAL_TYPING_OFFSET_MS =
   HERO_TERMINAL_STACK_SEQUENCES[0].stackText.length * 42;
 
-const Landing = ({ children, onOpenResume }: LandingProps) => {
+const Landing = ({ children }: PropsWithChildren) => {
+  const { t } = useLanguage();
+  const resumeProps = getResumeNewTabProps();
   const cmdRef = useRef<HTMLElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
   const typedRef = useRef<HTMLElement>(null);
@@ -52,7 +50,12 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
   }, [initialFrame.command, initialFrame.displayedText]);
 
   return (
-    <div className="landing-section" id="landingDiv">
+    <div
+      className="landing-section scroll-reveal-section section-revealed"
+      id="landingDiv"
+      data-scroll-section="landingDiv"
+      data-scroll-revealed="true"
+    >
       {/* Multi-layered atmospheric hero stage backlight */}
       <div className="landing-ambient-glow" aria-hidden="true" />
       <div className="landing-cyber-halo" aria-hidden="true" />
@@ -88,7 +91,7 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
               </div>
             </div>
 
-            <h2>Hello, I'm</h2>
+            <h2>{t.hero.greeting}</h2>
             <h1>
               DAKSH
               <br />
@@ -97,32 +100,19 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
 
             <div className="landing-hero-cta-row">
               <a
-                href={RESUME_FILE.url}
-                download={RESUME_FILE.filename}
-                onClick={(e) => {
-                  void triggerResumeDownload(e);
-                }}
+                href={resumeProps.href}
+                target={resumeProps.target}
+                rel={resumeProps.rel}
                 className="landing-btn landing-btn-cv"
+                data-testid="hero-download-resume-btn"
                 data-cursor="disable"
-                aria-label="Download Daksh Mehra Official Resume PDF"
+                aria-label="Download Daksh Mehra Official Resume PDF in new tab"
               >
                 <FiDownload className="landing-cv-icon" />
-                <span>Download Resume</span>
+                <span>{t.hero.downloadResume}</span>
                 <span className="landing-cv-badge">PDF</span>
+                <FiArrowUpRight className="landing-cv-icon" />
               </a>
-
-              {onOpenResume && (
-                <button
-                  type="button"
-                  onClick={onOpenResume}
-                  className="landing-btn landing-btn-outline"
-                  data-cursor="disable"
-                  aria-label="Preview Resume"
-                >
-                  <FiFileText />
-                  <span>View CV</span>
-                </button>
-              )}
             </div>
 
             <div className="hero-coder-quick-links">
@@ -144,7 +134,7 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
                 data-cursor="disable"
               >
                 <FiCode />
-                <span>LeetCode Profile</span>
+                <span>{t.hero.leetcodeProfile}</span>
               </a>
             </div>
           </div>
@@ -156,7 +146,7 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
 
           {/* Right Side: Specialization Titles + Live Python Code Window */}
           <div className="landing-info">
-            <h3>AI &amp; Data Science Student</h3>
+            <h3>{t.hero.roleTitle}</h3>
             <h2 className="landing-info-h2">
               <div className="landing-h2-1">AI / ML</div>
               <div className="landing-h2-2">Python</div>
@@ -193,7 +183,7 @@ const Landing = ({ children, onOpenResume }: LandingProps) => {
                   </span>
                   <span className="code-line">
                     <span className="code-ln">03</span>
-                    {"  "}cgpa = <span className="code-num">8.47</span>{" "}
+                    {"  "}cgpa = <span className="code-num">8.54</span>{" "}
                     <span className="code-cmt"># JECRC '27</span>
                   </span>
                   <span className="code-line">

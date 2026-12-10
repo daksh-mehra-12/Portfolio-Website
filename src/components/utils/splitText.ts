@@ -60,18 +60,10 @@ export default function setSplitText() {
     para.classList.add("visible");
     para.style.opacity = "1";
     para.style.visibility = "visible";
-    const words = splitElementIntoSpans(para, "words");
-    if (words.length > 0) {
-      gsap.set(words, { autoAlpha: 1, y: 0 });
-    }
   });
 
   titles.forEach((title) => {
     title.style.opacity = "1";
     title.style.visibility = "visible";
-    const chars = splitElementIntoSpans(title, "chars");
-    if (chars.length > 0) {
-      gsap.set(chars, { autoAlpha: 1, y: 0, rotate: 0 });
-    }
   });
 }

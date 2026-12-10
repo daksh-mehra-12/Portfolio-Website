@@ -499,7 +499,7 @@ h2.landing-info-h2 {
   transform: translate3d(0, 0, 0);
 }
 
-@media screen and (min-width: 1025px) and (max-height: 1100px) {
+@media screen and (min-width: 1025px) {
   .landing-section {
     min-height: min(90vh, 740px);
     justify-content: center;

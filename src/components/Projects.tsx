@@ -7,6 +7,9 @@ import {
   getTopAiMlProjects,
   calculateCarouselScrollState,
   computeCarouselWheelScroll,
+  parseProjectSlugFromUrl,
+  resolveProjectBySlug,
+  getProjectSeoMetadata,
   Project,
   ProjectFilterCategory,
 } from "../data/portfolioData";
@@ -14,19 +17,26 @@ import { FaGithub } from "react-icons/fa6";
 import {
   FiAlertCircle,
   FiArrowUpRight,
+  FiBookOpen,
   FiCheck,
+  FiChevronDown,
   FiChevronLeft,
   FiChevronRight,
   FiCode,
   FiCpu,
+  FiExternalLink,
   FiGrid,
+  FiInfo,
   FiLayers,
   FiSliders,
-  FiX,
 } from "react-icons/fi";
 import { ProjectVisual } from "./ProjectVisual";
+import { ProjectDetailModal } from "./ProjectDetailModal";
+import { useLanguage } from "../context/LanguageContext";
+import { computeDampedScrollStep } from "../utils/smoothScroll";
 
 const Projects = () => {
+  const { t } = useLanguage();
   const [categoryFilter, setCategoryFilter] =
     useState<ProjectFilterCategory>("all");
   const [techFilter, setTechFilter] = useState<string>("All");
@@ -35,12 +45,16 @@ const Projects = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [progressPercent, setProgressPercent] = useState<number>(20);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
+  const [pinnedProjectId, setPinnedProjectId] = useState<string | null>(null);
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const progressFillRef = useRef<HTMLDivElement | null>(null);
   const activeIndexRef = useRef<number>(0);
+  const wheelTargetLeftRef = useRef<number | null>(null);
+  const wheelRafIdRef = useRef<number>(0);
   const dragStateRef = useRef<{
     isDown: boolean;
     startX: number;
@@ -73,7 +87,82 @@ const Projects = () => {
     if (trackRef.current) {
       trackRef.current.scrollLeft = 0;
     }
+    wheelTargetLeftRef.current = null;
+    if (wheelRafIdRef.current) {
+      window.cancelAnimationFrame(wheelRafIdRef.current);
+      wheelRafIdRef.current = 0;
+    }
+    setHoveredProjectId(null);
+    setPinnedProjectId(null);
   }, [categoryFilter, techFilter, displayedProjects.length]);
+
+  // Support canonical project slugs (#project/bhumi-ai) and legacy NOVA AI routes (#project/nova-ai, ?project=nova-ai)
+  useEffect(() => {
+    const syncProjectFromLocation = () => {
+      const slug = parseProjectSlugFromUrl(
+        window.location.hash,
+        window.location.search,
+        window.location.pathname
+      );
+      if (!slug) return;
+      const { project, canonicalSlug, wasRedirected } = resolveProjectBySlug(
+        slug,
+        PROJECTS
+      );
+      if (!project || !canonicalSlug) return;
+      setSelectedProject(project);
+      if (wasRedirected && typeof window.history?.replaceState === "function") {
+        window.history.replaceState(null, "", `#project/${canonicalSlug}`);
+      }
+    };
+
+    syncProjectFromLocation();
+    window.addEventListener("hashchange", syncProjectFromLocation);
+    window.addEventListener("popstate", syncProjectFromLocation);
+    return () => {
+      window.removeEventListener("hashchange", syncProjectFromLocation);
+      window.removeEventListener("popstate", syncProjectFromLocation);
+    };
+  }, []);
+
+  // Dynamically update document title and SEO meta tags when inspecting a project detail modal
+  useEffect(() => {
+    const seo = getProjectSeoMetadata(selectedProject);
+    document.title = seo.title;
+
+    const setMetaContent = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) {
+        el.setAttribute("content", content);
+      }
+    };
+
+    setMetaContent('meta[name="description"]', seo.description);
+    setMetaContent('meta[name="keywords"]', seo.keywords);
+    setMetaContent('meta[property="og:title"]', seo.ogTitle);
+    setMetaContent('meta[property="og:description"]', seo.ogDescription);
+    setMetaContent('meta[name="twitter:title"]', seo.ogTitle);
+    setMetaContent('meta[name="twitter:description"]', seo.ogDescription);
+  }, [selectedProject]);
+
+  const openProjectModal = (project: Project) => {
+    setSelectedProject(project);
+    const slug = project.slug || project.id;
+    if (typeof window !== "undefined" && typeof window.history?.replaceState === "function") {
+      window.history.replaceState(null, "", `#project/${slug}`);
+    }
+  };
+
+  const closeProjectModal = () => {
+    setSelectedProject(null);
+    if (
+      typeof window !== "undefined" &&
+      /^#\/?projects?\//i.test(window.location.hash) &&
+      typeof window.history?.replaceState === "function"
+    ) {
+      window.history.replaceState(null, "", "#work");
+    }
+  };
 
   const syncCarouselStateFromTrack = () => {
     const track = trackRef.current;
@@ -103,18 +192,47 @@ const Projects = () => {
     }
   };
 
-  // Translate mouse wheel scroll (vertical or horizontal) into left/right carousel scroll
+  // Translate mouse wheel scroll (vertical or horizontal) into silky rAF-damped carousel scroll
   useEffect(() => {
     const shell = shellRef.current;
     if (!shell || viewMode !== "carousel") return;
+
+    const animateWheelScroll = () => {
+      const track = trackRef.current;
+      const target = wheelTargetLeftRef.current;
+      if (!track || target === null) {
+        wheelRafIdRef.current = 0;
+        return;
+      }
+
+      const { next, done } = computeDampedScrollStep(
+        track.scrollLeft,
+        target,
+        0.22
+      );
+      track.scrollLeft = next;
+      syncCarouselStateFromTrack();
+
+      if (done) {
+        wheelTargetLeftRef.current = null;
+        wheelRafIdRef.current = 0;
+      } else {
+        wheelRafIdRef.current = window.requestAnimationFrame(animateWheelScroll);
+      }
+    };
 
     const handleWheel = (e: WheelEvent) => {
       const track = trackRef.current;
       if (!track || e.ctrlKey) return;
 
       const maxScrollLeft = Math.max(0, track.scrollWidth - track.clientWidth);
+      const baseLeft =
+        wheelTargetLeftRef.current !== null
+          ? wheelTargetLeftRef.current
+          : track.scrollLeft;
+
       const { shouldIntercept, nextScrollLeft } = computeCarouselWheelScroll(
-        track.scrollLeft,
+        baseLeft,
         maxScrollLeft,
         e.deltaX,
         e.deltaY,
@@ -123,14 +241,22 @@ const Projects = () => {
 
       if (shouldIntercept) {
         e.preventDefault();
-        track.scrollLeft = nextScrollLeft;
-        syncCarouselStateFromTrack();
+        wheelTargetLeftRef.current = nextScrollLeft;
+        if (!wheelRafIdRef.current) {
+          wheelRafIdRef.current =
+            window.requestAnimationFrame(animateWheelScroll);
+        }
       }
     };
 
     shell.addEventListener("wheel", handleWheel, { passive: false });
     return () => {
       shell.removeEventListener("wheel", handleWheel);
+      if (wheelRafIdRef.current) {
+        window.cancelAnimationFrame(wheelRafIdRef.current);
+        wheelRafIdRef.current = 0;
+      }
+      wheelTargetLeftRef.current = null;
     };
   }, [viewMode, displayedProjects.length]);
 
@@ -151,6 +277,11 @@ const Projects = () => {
 
     const track = trackRef.current;
     if (!track) return;
+    wheelTargetLeftRef.current = null;
+    if (wheelRafIdRef.current) {
+      window.cancelAnimationFrame(wheelRafIdRef.current);
+      wheelRafIdRef.current = 0;
+    }
     const slideNodes = track.querySelectorAll<HTMLElement>(
       ".project-carousel-slide"
     );
@@ -241,8 +372,9 @@ const Projects = () => {
 
   return (
     <section
-      className="projects-section section-container"
+      className="projects-section section-container scroll-reveal-section"
       id="work"
+      data-scroll-section="work"
       data-testid="projects-section"
       data-view-mode={viewMode}
       aria-label="AI and Machine Learning Project Showcase Carousel"
@@ -253,15 +385,12 @@ const Projects = () => {
           <div className="projects-heading-block">
             <span className="projects-kicker">
               <FiCpu className="projects-kicker-icon" />
-              AI, Machine Learning &amp; Python Showcase
+              {t.projects.kicker}
             </span>
             <h2>
-              AI/ML Project <span>Showcase</span>
+              {t.projects.titleMain} <span>{t.projects.titleAccent}</span>
             </h2>
-            <p className="projects-header-subtitle">
-              Interactive project carousel featuring complete architecture
-              descriptions, technology stacks, and source code repositories.
-            </p>
+            <p className="projects-header-subtitle">{t.projects.subtitle}</p>
           </div>
 
           <div className="projects-controls-cluster">
@@ -280,7 +409,7 @@ const Projects = () => {
                 onClick={() => setCategoryFilter("all")}
                 data-cursor="disable"
               >
-                All Showcase ({PROJECTS.length})
+                {t.projects.tabAll} ({PROJECTS.length})
               </button>
               <button
                 type="button"
@@ -292,7 +421,7 @@ const Projects = () => {
                 onClick={() => setCategoryFilter("ai-python")}
                 data-cursor="disable"
               >
-                Top AI/ML ({topAiMlCount})
+                {t.projects.tabTopAi} ({topAiMlCount})
               </button>
               <button
                 type="button"
@@ -304,7 +433,7 @@ const Projects = () => {
                 onClick={() => setCategoryFilter("secondary")}
                 data-cursor="disable"
               >
-                CS &amp; DSA (
+                {t.projects.tabCs} (
                 {filterProjects(PROJECTS, "secondary", "All").length})
               </button>
             </div>
@@ -325,7 +454,7 @@ const Projects = () => {
                 data-cursor="disable"
               >
                 <FiSliders />
-                <span>Carousel</span>
+                <span>{t.projects.carouselMode}</span>
               </button>
               <button
                 type="button"
@@ -337,7 +466,7 @@ const Projects = () => {
                 data-cursor="disable"
               >
                 <FiGrid />
-                <span>Grid</span>
+                <span>{t.projects.gridMode}</span>
               </button>
             </div>
           </div>
@@ -349,7 +478,7 @@ const Projects = () => {
           aria-label="Filter projects by technology"
         >
           <span className="projects-tech-filter-label">
-            <FiCode /> Filter by Tech Stack:
+            <FiCode /> {t.projects.filterLabel}
           </span>
           <div className="projects-tech-filter-pills">
             {FEATURED_TECH_TAGS.map((tag) => {
@@ -475,13 +604,13 @@ const Projects = () => {
 
             <div
               ref={trackRef}
-              className={
+              className={`${
                 viewMode === "carousel"
                   ? `projects-carousel-viewport ${
                       isDragging ? "is-dragging" : ""
                     }`
                   : "projects-grid"
-              }
+              } ${hoveredProjectId ? "has-hovered-card" : ""}`}
               onScroll={
                 viewMode === "carousel"
                   ? syncCarouselStateFromTrack
@@ -490,7 +619,10 @@ const Projects = () => {
               onMouseDown={viewMode === "carousel" ? handleMouseDown : undefined}
               onMouseMove={viewMode === "carousel" ? handleMouseMove : undefined}
               onMouseUp={viewMode === "carousel" ? endMouseDrag : undefined}
-              onMouseLeave={viewMode === "carousel" ? endMouseDrag : undefined}
+              onMouseLeave={() => {
+                if (viewMode === "carousel") endMouseDrag();
+                setHoveredProjectId(null);
+              }}
               data-testid="projects-grid"
               tabIndex={0}
               aria-label="Projects showcase track"
@@ -507,7 +639,25 @@ const Projects = () => {
             >
               {displayedProjects.map((project, index) => {
                 const isPrimary = project.type === "primary";
+                const isDeployed = Boolean(project.liveUrl);
+                const isActiveDev = project.status === "Active Development";
                 const isActiveSlide = index === activeIndex;
+                const isExpanded =
+                  hoveredProjectId === project.id ||
+                  pinnedProjectId === project.id;
+                const visibleTechs = project.primaryTechnologies
+                  ? project.primaryTechnologies
+                  : project.technologies.slice(0, 8);
+                const previewTechs = visibleTechs.slice(0, 4);
+                const remainingPreviewCount = Math.max(
+                  0,
+                  project.technologies.length - previewTechs.length
+                );
+                const extraTechCount = Math.max(
+                  0,
+                  project.technologies.length - visibleTechs.length
+                );
+
                 return (
                   <article
                     key={project.id}
@@ -517,24 +667,37 @@ const Projects = () => {
                       isPrimary
                         ? "project-card-primary"
                         : "project-card-secondary"
-                    } ${
+                    } ${project.featured ? "project-card-featured" : ""} ${
                       viewMode === "carousel" && isActiveSlide
                         ? "project-slide-active"
                         : ""
-                    }`}
+                    } ${isExpanded ? "is-expanded" : ""}`}
                     data-project-id={project.id}
+                    data-card-expanded={isExpanded ? "true" : "false"}
                     data-testid={`project-card-${project.id}`}
+                    onMouseEnter={() => setHoveredProjectId(project.id)}
+                    onMouseLeave={() =>
+                      setHoveredProjectId((prev) =>
+                        prev === project.id ? null : prev
+                      )
+                    }
                     onClick={() => {
                       if (dragStateRef.current.hasMoved) return;
                       setActiveIndex(index);
                     }}
                   >
-                    {/* Visual Diagram Header */}
+                    {/* Real Screenshot or Labeled Project Illustration Header */}
                     <ProjectVisual
                       projectId={project.id}
                       title={project.title}
                       inView={true}
                       imageUrl={project.image}
+                      imageAlt={project.screenshots?.[0]?.alt || project.imageAlt}
+                      badgeText={
+                        isDeployed && project.hostingProvider
+                          ? `${t.projects.deployedBadge} · ${project.hostingProvider}`
+                          : project.visualBadgeText
+                      }
                     />
 
                     <div className="project-card-body">
@@ -547,37 +710,50 @@ const Projects = () => {
                         >
                           ·
                         </span>
-                        <span className="project-category-text">
-                          {project.category}
-                        </span>
                         <span
-                          className="project-meta-divider"
-                          aria-hidden="true"
+                          className={`project-tier-label ${
+                            isDeployed
+                              ? "project-tier-deployed"
+                              : isActiveDev
+                              ? "project-tier-active-dev"
+                              : ""
+                          }`}
                         >
-                          ·
+                          {isDeployed
+                            ? t.projects.deployedBadge
+                            : isActiveDev
+                            ? "Active Development"
+                            : isPrimary
+                            ? "AI / Python"
+                            : "Core CS"}
                         </span>
-                        <span className="project-tier-label">
-                          {isPrimary ? "Top AI/ML" : "Core CS"}
-                        </span>
+                        {project.featured && (
+                          <>
+                            <span
+                              className="project-meta-divider"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                            <span className="project-featured-label">
+                              {t.projects.featuredBadge}
+                            </span>
+                          </>
+                        )}
                       </div>
 
-                      {/* Title & Subtitle */}
+                      {/* Title, Subtitle & Category */}
                       <div className="project-card-title-group">
                         <h3>{project.title}</h3>
                         <p className="project-subtitle-text">
                           {project.subtitle}
                         </p>
+                        <p className="project-category-line">
+                          {project.category}
+                        </p>
                       </div>
 
-                      {/* Disclaimer if present */}
-                      {project.disclaimer && (
-                        <div className="project-disclaimer-banner">
-                          <FiAlertCircle className="project-disclaimer-icon" />
-                          <span>{project.disclaimer}</span>
-                        </div>
-                      )}
-
-                      {/* Description */}
+                      {/* Concise Description */}
                       <p
                         className="project-desc-para"
                         data-testid={`project-desc-${project.id}`}
@@ -585,85 +761,229 @@ const Projects = () => {
                         {project.description}
                       </p>
 
-                      {/* Key Capabilities */}
-                      <div className="project-features-list">
-                        <h4>Key Capabilities</h4>
-                        <ul>
-                          {project.features
-                            .slice(0, isPrimary ? 4 : 3)
-                            .map((feat, fIdx) => (
-                              <li key={fIdx}>
-                                <FiCheck className="project-feat-check" />
-                                <span>{feat}</span>
-                              </li>
-                            ))}
-                        </ul>
+                      {/* Compact Resting Tech Preview & Smooth Expand Toggle */}
+                      <div className="project-resting-preview">
+                        <div className="project-preview-tags">
+                          {previewTechs.map((tech, tIdx) => (
+                            <span
+                              key={tIdx}
+                              className="project-preview-chip"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {remainingPreviewCount > 0 && (
+                            <span className="project-preview-chip project-preview-chip-more">
+                              +{remainingPreviewCount}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="project-expand-trigger"
+                          aria-expanded={isExpanded}
+                          aria-controls={`project-expand-panel-${project.id}`}
+                          aria-label={
+                            isExpanded
+                              ? `Collapse highlights for ${project.title}`
+                              : `Expand highlights and stack for ${project.title}`
+                          }
+                          data-testid={`project-expand-btn-${project.id}`}
+                          data-cursor="disable"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPinnedProjectId((prev) =>
+                              prev === project.id ? null : project.id
+                            );
+                          }}
+                        >
+                          <span>
+                            {isExpanded ? "Highlights" : "Explore Highlights"}
+                          </span>
+                          <FiChevronDown className="project-expand-chevron" />
+                        </button>
                       </div>
 
-                      {/* Technology Stack Used */}
+                      {/* Smooth Hover / Focus / Tap Expandable Details */}
                       <div
-                        className="project-tech-section"
-                        data-testid={`project-tech-stack-${project.id}`}
+                        id={`project-expand-panel-${project.id}`}
+                        className="project-hover-expand"
+                        aria-hidden={!isExpanded}
                       >
-                        <h4>
-                          Technology Stack Used ({project.technologies.length})
-                        </h4>
-                        <div className="project-tags-wrap">
-                          {project.technologies.map((tech, tIdx) => {
-                            const isHighlighted =
-                              techFilter !== "All" &&
-                              tech
-                                .toLowerCase()
-                                .includes(techFilter.toLowerCase());
-                            return (
-                              <button
-                                type="button"
-                                className={`project-tech-tag ${
-                                  isHighlighted ? "highlighted" : ""
-                                }`}
-                                key={tIdx}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleTechClick(tech);
-                                }}
-                                title={`Filter projects using ${tech}`}
-                                data-cursor="disable"
-                              >
-                                {tech}
-                              </button>
-                            );
-                          })}
+                        <div className="project-hover-expand-inner">
+                          {/* Core Principle or Highlighted Tagline */}
+                          {project.corePrinciple ? (
+                            <p className="project-principle-inline">
+                              “{project.corePrinciple}”
+                            </p>
+                          ) : (
+                            project.id === "bhumi-ai" &&
+                            project.tagline && (
+                              <p className="project-principle-inline project-tagline-inline">
+                                {project.tagline}
+                              </p>
+                            )
+                          )}
+
+                          {/* Non-Clinical Disclaimer if present */}
+                          {project.disclaimer && (
+                            <div className="project-disclaimer-banner project-disclaimer-compact">
+                              <FiAlertCircle className="project-disclaimer-icon" />
+                              <span>{project.disclaimer}</span>
+                            </div>
+                          )}
+
+                          {/* Key Feature Highlights */}
+                          <div className="project-features-list">
+                            <h4>Key Highlights</h4>
+                            <ul>
+                              {project.features
+                                .slice(0, isPrimary ? 4 : 3)
+                                .map((feat, fIdx) => (
+                                  <li key={fIdx}>
+                                    <FiCheck className="project-feat-check" />
+                                    <span>{feat}</span>
+                                  </li>
+                                ))}
+                            </ul>
+                          </div>
+
+                          {/* Curated Technology Badges */}
+                          <div
+                            className="project-tech-section"
+                            data-testid={`project-tech-stack-${project.id}`}
+                          >
+                            <h4>
+                              Technology Stack ({project.technologies.length})
+                            </h4>
+                            <div className="project-tags-wrap">
+                              {visibleTechs.map((tech, tIdx) => {
+                                const isHighlighted =
+                                  techFilter !== "All" &&
+                                  (tech
+                                    .toLowerCase()
+                                    .includes(techFilter.toLowerCase()) ||
+                                    (techFilter.toLowerCase() === "gemini ai" &&
+                                      tech.toLowerCase().includes("gemini")));
+                                return (
+                                  <button
+                                    type="button"
+                                    className={`project-tech-tag ${
+                                      isHighlighted ? "highlighted" : ""
+                                    }`}
+                                    key={tIdx}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleTechClick(tech);
+                                    }}
+                                    title={`Filter projects using ${tech}`}
+                                    data-cursor="disable"
+                                  >
+                                    {tech}
+                                  </button>
+                                );
+                              })}
+                              {extraTechCount > 0 && (
+                                <button
+                                  type="button"
+                                  className="project-tech-tag project-tech-more"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openProjectModal(project);
+                                  }}
+                                  aria-label={`View ${extraTechCount} more technologies for ${project.title}`}
+                                  data-cursor="disable"
+                                >
+                                  +{extraTechCount} more
+                                </button>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Footer GitHub Link & Architecture Modal */}
-                      <div className="project-card-footer">
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="project-action-btn project-action-gh"
-                          data-testid={`project-github-link-${project.id}`}
-                          data-cursor="disable"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`View ${project.title} source code on GitHub`}
-                        >
-                          <FaGithub />
-                          <span>GitHub Code</span>
-                          <FiArrowUpRight />
-                        </a>
-                        <button
-                          type="button"
-                          className="project-action-btn project-action-details"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedProject(project);
-                          }}
-                          data-cursor="disable"
-                        >
-                          <FiLayers />
-                          <span>Architecture &amp; Specs</span>
-                        </button>
+                      {/* Action Buttons & Unobtrusive Render Cold-Start Note */}
+                      <div className="project-card-actions-wrap">
+                        <div className="project-card-footer">
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="project-action-btn project-action-live project-action-full"
+                              data-testid={`project-live-link-${project.id}`}
+                              data-cursor="disable"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`View ${project.title} live demo in a new tab`}
+                            >
+                              <FiExternalLink />
+                              <span>{t.projects.liveDemoBtn}</span>
+                              <FiArrowUpRight />
+                            </a>
+                          )}
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`project-action-btn project-action-gh ${
+                              !project.liveUrl && project.documentationUrl
+                                ? "project-action-full"
+                                : ""
+                            }`}
+                            data-testid={`project-github-link-${project.id}`}
+                            data-cursor="disable"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`View ${project.title} source code on GitHub`}
+                          >
+                            <FaGithub />
+                            <span>
+                              {project.sourceCodeLabel || t.projects.sourceBtn}
+                            </span>
+                            <FiArrowUpRight />
+                          </a>
+                          {project.documentationUrl && (
+                            <a
+                              href={project.documentationUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="project-action-btn project-action-docs"
+                              data-testid={`project-docs-link-${project.id}`}
+                              data-cursor="disable"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`View ${project.title} documentation on GitHub`}
+                            >
+                              <FiBookOpen />
+                              <span>
+                                {project.documentationLabel ||
+                                  "View Documentation"}
+                              </span>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            className="project-action-btn project-action-details"
+                            data-testid={`project-details-btn-${project.id}`}
+                            aria-label={`View project details for ${project.title}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openProjectModal(project);
+                            }}
+                            data-cursor="disable"
+                          >
+                            <FiLayers />
+                            <span>{t.projects.viewDetailsBtn}</span>
+                          </button>
+                        </div>
+
+                        {project.coldStartNote && (
+                          <p
+                            className="project-render-note"
+                            data-testid={`project-render-note-${project.id}`}
+                          >
+                            <FiInfo aria-hidden="true" />
+                            <span>{project.coldStartNote}</span>
+                          </p>
+                        )}
                       </div>
                     </div>
                   </article>
@@ -722,108 +1042,13 @@ const Projects = () => {
         )}
       </div>
 
-      {/* Project Architecture & Details Modal */}
-      {selectedProject && (
-        <div
-          className="project-modal-backdrop"
-          onClick={() => setSelectedProject(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-        >
-          <div
-            className="project-modal-card"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="project-modal-header">
-              <div>
-                <span className="project-modal-category">
-                  {selectedProject.category}
-                </span>
-                <h3 id="project-modal-title">{selectedProject.title}</h3>
-                <p className="project-modal-subtitle">
-                  {selectedProject.subtitle}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="project-modal-close"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-                data-cursor="disable"
-              >
-                <FiX />
-              </button>
-            </div>
-
-            <div className="project-modal-body">
-              <ProjectVisual
-                projectId={selectedProject.id}
-                title={selectedProject.title}
-              />
-
-              {selectedProject.disclaimer && (
-                <div className="project-disclaimer-banner">
-                  <FiAlertCircle className="project-disclaimer-icon" />
-                  <span>{selectedProject.disclaimer}</span>
-                </div>
-              )}
-
-              <div className="project-modal-section">
-                <h4>Project Overview</h4>
-                <p>{selectedProject.description}</p>
-              </div>
-
-              <div className="project-modal-section">
-                <h4>
-                  Complete Feature Breakdown ({selectedProject.features.length})
-                </h4>
-                <ul className="project-modal-features-grid">
-                  {selectedProject.features.map((feature, idx) => (
-                    <li key={idx}>
-                      <FiCheck className="project-feat-check" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="project-modal-section">
-                <h4>Technology Stack &amp; Libraries</h4>
-                <div className="project-tags-wrap">
-                  {selectedProject.technologies.map((tech, idx) => (
-                    <span className="project-tech-tag" key={idx}>
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="project-modal-footer">
-              <button
-                type="button"
-                className="project-action-btn project-action-details"
-                onClick={() => setSelectedProject(null)}
-                data-cursor="disable"
-              >
-                Close
-              </button>
-              <a
-                href={selectedProject.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-action-btn project-action-gh"
-                data-cursor="disable"
-              >
-                <FaGithub />
-                <span>GitHub Repo</span>
-                <FiArrowUpRight />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Detailed Project Case Study Modal */}
+      <ProjectDetailModal
+        project={selectedProject}
+        projects={displayedProjects}
+        onSelectProject={openProjectModal}
+        onClose={closeProjectModal}
+      />
     </section>
   );
 };

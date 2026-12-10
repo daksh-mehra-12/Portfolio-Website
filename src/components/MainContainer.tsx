@@ -1,22 +1,32 @@
-import { lazy, PropsWithChildren, Suspense, useEffect, useState } from "react";
+import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import About from "./About";
 import Career from "./Career";
 import Contact from "./Contact";
+import Footer from "./Footer";
 import Cursor from "./Cursor";
 import Landing from "./Landing";
 import Navbar from "./Navbar";
 import SocialIcons from "./SocialIcons";
 import WhatIDo from "./WhatIDo";
 import Projects from "./Projects";
+import SkillsMarquee from "./SkillsMarquee";
+import TechStack from "./TechStack";
 import Education from "./Education";
-import ResumeModal from "./ResumeModal";
 import GlobalBackground from "./GlobalBackground";
 import setSplitText from "./utils/splitText";
+import { isInteractiveElement, playMouseClickSound } from "../utils/clickSound";
+import { LanguageProvider } from "../context/LanguageContext";
+import { useScrollRevealSections } from "../utils/scrollReveal";
 
-const TechStack = lazy(() => import("./TechStack"));
+const MainContainerInner = ({ children }: PropsWithChildren) => {
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const soundEnabledRef = useRef<boolean>(true);
 
-const MainContainer = ({ children }: PropsWithChildren) => {
-  const [isResumeOpen, setIsResumeOpen] = useState<boolean>(false);
+  useScrollRevealSections();
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   useEffect(() => {
     const onResize = () => {
@@ -29,16 +39,38 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     };
   }, []);
 
+  // Global Mouse Clicking Sound Effect
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const interactive = isInteractiveElement(e.target);
+      playMouseClickSound(interactive, soundEnabledRef.current);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+      capture: true,
+    });
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown, {
+        capture: true,
+      });
+    };
+  }, []);
+
   return (
     <div className="container-main">
       <GlobalBackground />
       <Cursor />
-      <Navbar onOpenResume={() => setIsResumeOpen(true)} />
-      <SocialIcons onOpenResume={() => setIsResumeOpen(true)} />
+      <Navbar
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+      />
+      <SocialIcons />
       <div id="smooth-wrapper" style={{ position: "relative", zIndex: 2 }}>
         <div id="smooth-content">
           <div className="container-main">
-            <Landing onOpenResume={() => setIsResumeOpen(true)}>
+            <Landing>
               <div className="main-avatar-stage" data-testid="main-avatar-stage">
                 {children}
               </div>
@@ -47,19 +79,23 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Projects />
-            <Suspense fallback={<div style={{ textAlign: "center", padding: "60px", color: "#8c8591" }}>Loading skills...</div>}>
-              <TechStack />
-            </Suspense>
+            <SkillsMarquee variant="section" />
+            <TechStack />
             <Education />
             <Contact />
+            <Footer />
           </div>
         </div>
       </div>
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-      />
     </div>
+  );
+};
+
+const MainContainer = ({ children }: PropsWithChildren) => {
+  return (
+    <LanguageProvider>
+      <MainContainerInner>{children}</MainContainerInner>
+    </LanguageProvider>
   );
 };
 

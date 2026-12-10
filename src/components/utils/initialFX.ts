@@ -11,7 +11,7 @@ export function initialFX() {
     return;
   }
 
-  document.body.style.overflowY = "auto";
+  document.body.style.overflow = "";
   const mainEl = document.getElementsByTagName("main")[0];
   if (mainEl) {
     mainEl.classList.add("main-active");

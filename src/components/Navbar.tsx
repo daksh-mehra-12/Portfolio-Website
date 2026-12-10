@@ -3,37 +3,51 @@ import HoverLinks from "./HoverLinks";
 import "./styles/Navbar.css";
 import {
   PROFILE_INFO,
-  RESUME_FILE,
-  triggerResumeDownload,
+  getResumeNewTabProps,
   calculateScrollProgress,
 } from "../data/portfolioData";
-import { FiFileText, FiDownload, FiMenu, FiX, FiMail, FiArrowUpRight } from "react-icons/fi";
+import { useLanguage } from "../context/LanguageContext";
+import {
+  FiDownload,
+  FiMenu,
+  FiX,
+  FiMail,
+  FiArrowUpRight,
+  FiVolume2,
+  FiVolumeX,
+  FiHome,
+  FiGrid,
+  FiCpu,
+  FiGlobe,
+} from "react-icons/fi";
+import {
+  smoothScrollToSelector,
+  smoothScrollToY,
+} from "../utils/smoothScroll";
 
 export const smoother = {
   paused: (_state?: boolean) => {},
   scrollTo: (target: string) => {
-    const el = document.querySelector(target);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+    smoothScrollToSelector(target, { offsetPx: 78 });
+  },
+  scrollTop: (val?: number) => {
+    if (typeof val === "number") {
+      smoothScrollToY(val);
     }
   },
-  scrollTop: (_val?: number) => {},
 };
 
 interface NavbarProps {
-  onOpenResume?: () => void;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: "ABOUT", href: "#about", id: "about" },
-  { label: "EXPERIENCE", href: "#career", id: "career" },
-  { label: "PROJECTS", href: "#work", id: "work" },
-  { label: "SKILLS", href: "#tech", id: "tech" },
-  { label: "EDUCATION", href: "#education", id: "education" },
-  { label: "CONTACT", href: "#contact", id: "contact" },
-];
-
-const Navbar = ({ onOpenResume }: NavbarProps) => {
+const Navbar = ({
+  soundEnabled = true,
+  onToggleSound,
+}: NavbarProps) => {
+  const { language, toggleLanguage, t } = useLanguage();
+  const resumeProps = getResumeNewTabProps();
   const [activeSection, setActiveSection] = useState<string>("landing");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [scrolled, setScrolled] = useState<boolean>(false);
@@ -42,6 +56,15 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
   const progressFillRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef<boolean>(false);
   const activeSectionRef = useRef<string>("landing");
+
+  const navItems = [
+    { label: t.nav.about, href: "#about", id: "about" },
+    { label: t.nav.experience, href: "#career", id: "career" },
+    { label: t.nav.projects, href: "#work", id: "work" },
+    { label: t.nav.skills, href: "#tech", id: "tech" },
+    { label: t.nav.education, href: "#education", id: "education" },
+    { label: t.nav.contact, href: "#contact", id: "contact" },
+  ];
 
   useEffect(() => {
     let rafId = 0;
@@ -82,7 +105,15 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
         );
       }
 
-      const sections = ["about", "what-i-do", "career", "work", "tech", "education", "contact"];
+      const sections = [
+        "about",
+        "what-i-do",
+        "career",
+        "work",
+        "tech",
+        "education",
+        "contact",
+      ];
       const scrollPos = scrollTop + 250;
       for (const s of sections) {
         const el = document.getElementById(s);
@@ -111,12 +142,17 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
       capture: true,
       passive: true,
     });
+    document.addEventListener("scroll", handleScroll, {
+      capture: true,
+      passive: true,
+    });
     document.body.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
     updateOnScroll();
 
     return () => {
       window.removeEventListener("scroll", handleScroll, { capture: true });
+      document.removeEventListener("scroll", handleScroll, { capture: true });
       document.body.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
       if (rafId) {
@@ -130,12 +166,10 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflowX = "hidden";
-      document.body.style.overflowY = "auto";
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflowX = "hidden";
-      document.body.style.overflowY = "auto";
+      document.body.style.overflow = "";
     };
   }, [isMobileMenuOpen]);
 
@@ -152,10 +186,7 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
 
   const handleNavClick = (href: string) => {
     setIsMobileMenuOpen(false);
-    const targetEl = document.querySelector(href);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth" });
-    }
+    smoothScrollToSelector(href, { offsetPx: 78 });
   };
 
   return (
@@ -178,7 +209,10 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
         />
       </div>
 
-      <header className={`header ${scrolled ? "header-scrolled" : ""}`} role="banner">
+      <header
+        className={`header ${scrolled ? "header-scrolled" : ""}`}
+        role="banner"
+      >
         <a
           href="#landingDiv"
           className="navbar-title"
@@ -194,9 +228,13 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="desktop-nav" role="navigation" aria-label="Main Navigation">
+        <nav
+          className="desktop-nav"
+          role="navigation"
+          aria-label="Main Navigation"
+        >
           <ul>
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li
                 key={item.id}
                 className={activeSection === item.id ? "nav-active" : ""}
@@ -215,49 +253,109 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
             ))}
             <li className="nav-cta-group">
               <a
-                href={RESUME_FILE.url}
-                download={RESUME_FILE.filename}
-                onClick={(e) => {
-                  void triggerResumeDownload(e);
-                }}
+                href={resumeProps.href}
+                target={resumeProps.target}
+                rel={resumeProps.rel}
                 className="nav-download-cv-btn"
+                data-testid="top-download-resume-btn"
                 data-cursor="disable"
-                aria-label="Download CV"
+                aria-label="Download Resume (opens PDF in new tab)"
               >
                 <FiDownload className="nav-cv-icon" />
-                <span>Download CV</span>
+                <span>{t.nav.downloadResume}</span>
+                <FiArrowUpRight className="nav-cv-ext-icon" />
               </a>
-              {onOpenResume && (
+              {onToggleSound && (
                 <button
                   type="button"
-                  onClick={onOpenResume}
-                  className="nav-resume-preview-btn"
+                  onClick={onToggleSound}
+                  className={`nav-sound-toggle-btn ${
+                    soundEnabled ? "sound-on" : "sound-off"
+                  }`}
+                  data-testid="sound-toggle-btn"
                   data-cursor="disable"
-                  aria-label="Preview Resume Modal"
-                  title="Preview Interactive Resume"
+                  aria-label={
+                    soundEnabled ? "Mute click sound" : "Enable click sound"
+                  }
+                  aria-pressed={soundEnabled}
+                  title={
+                    soundEnabled
+                      ? "Click sound: ON (Click to mute)"
+                      : "Click sound: OFF (Click to enable)"
+                  }
                 >
-                  <FiFileText />
+                  {soundEnabled ? <FiVolume2 /> : <FiVolumeX />}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className={`nav-lang-switcher-btn lang-${language}`}
+                data-testid="language-switcher-btn"
+                data-lang-active={language}
+                data-cursor="disable"
+                aria-label={t.switchButtonTitle}
+                title={t.switchButtonTitle}
+              >
+                <FiGlobe className="nav-lang-icon" />
+                <span className="nav-lang-opt" data-active={language === "en"}>
+                  EN
+                </span>
+                <span className="nav-lang-sep" aria-hidden="true">
+                  /
+                </span>
+                <span className="nav-lang-opt" data-active={language === "hi"}>
+                  हिं
+                </span>
+              </button>
             </li>
           </ul>
         </nav>
 
-        {/* Mobile Hamburger Toggle Button */}
+        {/* Mobile Top Action & Hamburger Toggle */}
         <div className="mobile-nav-toggle-wrap">
           <a
-            href={RESUME_FILE.url}
-            download={RESUME_FILE.filename}
-            onClick={(e) => {
-              void triggerResumeDownload(e);
-            }}
+            href={resumeProps.href}
+            target={resumeProps.target}
+            rel={resumeProps.rel}
             className="nav-download-cv-btn mobile-cv-pill"
+            data-testid="mobile-top-download-resume-btn"
             data-cursor="disable"
-            aria-label="Download CV"
+            aria-label="Download Resume (opens PDF in new tab)"
           >
             <FiDownload className="nav-cv-icon" />
-            <span>Download CV</span>
+            <span>{t.nav.downloadResume}</span>
           </a>
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className={`nav-lang-switcher-btn mobile-lang-btn lang-${language}`}
+            data-testid="mobile-language-switcher-btn"
+            data-lang-active={language}
+            data-cursor="disable"
+            aria-label={t.switchButtonTitle}
+            title={t.switchButtonTitle}
+          >
+            <FiGlobe className="nav-lang-icon" />
+            <span>{language === "en" ? "हिं" : "EN"}</span>
+          </button>
+          {onToggleSound && (
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className={`nav-sound-toggle-btn mobile-sound-btn ${
+                soundEnabled ? "sound-on" : "sound-off"
+              }`}
+              data-testid="mobile-sound-toggle-btn"
+              data-cursor="disable"
+              aria-label={
+                soundEnabled ? "Mute click sound" : "Enable click sound"
+              }
+              aria-pressed={soundEnabled}
+            >
+              {soundEnabled ? <FiVolume2 /> : <FiVolumeX />}
+            </button>
+          )}
           <button
             type="button"
             className="mobile-hamburger-btn"
@@ -281,16 +379,22 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
             <span className="navbar-monogram">DM</span>
             <div className="mobile-menu-brand-text">
               <h4>{PROFILE_INFO.name}</h4>
-              <p>AI &amp; Data Science Student</p>
+              <p>{t.hero.roleTitle}</p>
             </div>
           </div>
 
-          <nav className="mobile-nav-links" role="navigation" aria-label="Mobile Navigation">
-            {NAV_ITEMS.map((item) => (
+          <nav
+            className="mobile-nav-links"
+            role="navigation"
+            aria-label="Mobile Navigation"
+          >
+            {navItems.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
-                className={`mobile-nav-item ${activeSection === item.id ? "active" : ""}`}
+                className={`mobile-nav-item ${
+                  activeSection === item.id ? "active" : ""
+                }`}
                 onClick={(e) => {
                   e.preventDefault();
                   handleNavClick(item.href);
@@ -304,31 +408,18 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
 
           <div className="mobile-menu-footer">
             <a
-              href={RESUME_FILE.url}
-              download={RESUME_FILE.filename}
+              href={resumeProps.href}
+              target={resumeProps.target}
+              rel={resumeProps.rel}
               className="mobile-menu-resume-btn"
-              onClick={(e) => {
+              onClick={() => {
                 setIsMobileMenuOpen(false);
-                void triggerResumeDownload(e);
               }}
             >
               <FiDownload />
-              <span>Download CV (PDF)</span>
+              <span>{t.nav.downloadResume} (PDF)</span>
+              <FiArrowUpRight />
             </a>
-
-            {onOpenResume && (
-              <button
-                type="button"
-                className="mobile-menu-preview-btn"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  onOpenResume();
-                }}
-              >
-                <FiFileText />
-                <span>Preview Interactive CV</span>
-              </button>
-            )}
 
             <a
               href={`mailto:${PROFILE_INFO.email}`}
@@ -350,6 +441,78 @@ const Navbar = ({ onOpenResume }: NavbarProps) => {
           aria-hidden="true"
         />
       )}
+
+      {/* Mobile Bottom Quick-Navigation Bar for Thumb Ergonomics */}
+      <nav
+        className="mobile-bottom-nav"
+        data-testid="mobile-bottom-nav"
+        aria-label="Mobile quick navigation"
+      >
+        <a
+          href="#landingDiv"
+          className={`mobile-bottom-nav-item ${
+            activeSection === "landing" || activeSection === "about"
+              ? "active"
+              : ""
+          }`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick("#landingDiv");
+          }}
+        >
+          <FiHome />
+          <span>{t.nav.home}</span>
+        </a>
+        <a
+          href="#work"
+          className={`mobile-bottom-nav-item ${
+            activeSection === "work" ? "active" : ""
+          }`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick("#work");
+          }}
+        >
+          <FiGrid />
+          <span>{t.nav.projects}</span>
+        </a>
+        <a
+          href="#tech"
+          className={`mobile-bottom-nav-item ${
+            activeSection === "tech" ? "active" : ""
+          }`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick("#tech");
+          }}
+        >
+          <FiCpu />
+          <span>{t.nav.skills}</span>
+        </a>
+        <a
+          href={resumeProps.href}
+          target={resumeProps.target}
+          rel={resumeProps.rel}
+          className="mobile-bottom-nav-item resume-accent"
+          aria-label="Open PDF Resume in new tab"
+        >
+          <FiDownload />
+          <span>{t.nav.resume}</span>
+        </a>
+        <a
+          href="#contact"
+          className={`mobile-bottom-nav-item ${
+            activeSection === "contact" ? "active" : ""
+          }`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick("#contact");
+          }}
+        >
+          <FiMail />
+          <span>{t.nav.contact}</span>
+        </a>
+      </nav>
 
       <div className="landing-circle1"></div>
       <div className="landing-circle2"></div>

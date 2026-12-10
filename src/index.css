@@ -18,6 +18,8 @@
   -moz-user-select: none;
   --accentColor: #c2a4ff;
   --backgroundColor: #06040a;
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart-out: cubic-bezier(0.22, 1, 0.36, 1);
   --vh: 100vh;
   --vh: 100svh;
 }
@@ -31,11 +33,11 @@ h6 {
 }
 html {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body {
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 a {
   color: inherit;
@@ -66,11 +68,11 @@ body {
   --cWidth: calc(100% - 28px);
   --cMaxWidth: 1920px;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .main-body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .container-main {
@@ -127,3 +129,56 @@ body {
     font-size: 40px;
   }
 }
+
+/* Ultra-Smooth Scroll-Triggered Storytelling Transitions for All Main Sections */
+.scroll-reveal-section {
+  scroll-margin-top: 84px;
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.99);
+  transition:
+    opacity 0.86s var(--ease-expo-out),
+    transform 0.94s var(--ease-expo-out);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-section.section-revealed,
+.scroll-reveal-section[data-scroll-revealed="true"] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Optional Staggered Child Reveal inside Revealed Sections */
+.scroll-reveal-section .reveal-stagger-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.72s var(--ease-expo-out) var(--reveal-delay, 0ms),
+    transform 0.78s var(--ease-expo-out) var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal-section.section-revealed .reveal-stagger-item,
+.scroll-reveal-section[data-scroll-revealed="true"] .reveal-stagger-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* CRITICAL: #landingDiv wraps position:fixed .character-container, and #about/#what-i-do are driven by GSAP ScrollTrigger.
+   Never apply CSS transform or will-change:transform on these sections so position:fixed remains relative to the viewport. */
+#landingDiv.scroll-reveal-section,
+#about.scroll-reveal-section,
+#what-i-do.scroll-reveal-section {
+  transform: none !important;
+  will-change: opacity !important;
+  transition: opacity 0.82s var(--ease-expo-out) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal-section,
+  .scroll-reveal-section .reveal-stagger-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+

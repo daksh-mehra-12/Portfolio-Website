@@ -356,11 +356,12 @@ function attachModernCoderGear(character: THREE.Object3D) {
     character.getObjectByName("spine.006");
   if (!headBone) return;
 
-  // Refine head and hair proportions for a mature, balanced developer silhouette
-  headBone.scale.set(0.93, 0.96, 0.94);
+  // Keep headBone at natural (1, 1, 1) scale so EYEs001 (weighted 100% to spine.006)
+  // is never pulled backward behind Plane007's eyelids (which are weighted across eyebrow/head bones)
+  headBone.scale.set(1, 1, 1);
   const hairNode = character.getObjectByName("hair");
   if (hairNode) {
-    hairNode.scale.set(10.25, 8.45, 10.45);
+    hairNode.scale.set(10.65, 8.85, 10.85);
   }
 
   // Remove any previously attached gear
@@ -399,17 +400,17 @@ function attachModernCoderGear(character: THREE.Object3D) {
     name: "glasses_antiglare_lens",
     color: 0x35d6e7,
     emissive: new THREE.Color(AVATAR_THEME_PALETTE.cyanAccent),
-    emissiveIntensity: 0.35,
+    emissiveIntensity: 0.28,
     transparent: true,
-    opacity: 0.06,
+    opacity: 0.05,
     roughness: 0.1,
     metalness: 0.2,
     depthWrite: false,
   });
 
   const glassesGroup = new THREE.Group();
-  // Positioned so top brow bar sits cleanly above the pupils and eyes sit centered in the lenses
-  glassesGroup.position.set(0, 1.18, 1.15);
+  // Positioned so top brow bar sits cleanly above the wide-open eyes and below the eyebrows
+  glassesGroup.position.set(0, 1.21, 1.12);
   glassesGroup.rotation.x = 0.01;
 
   [-0.43, 0.43].forEach((xOffset) => {
@@ -421,7 +422,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
       new THREE.BoxGeometry(0.62, 0.028, 0.034),
       frameMat
     );
-    topBar.position.set(0, 0.205, 0);
+    topBar.position.set(0, 0.215, 0);
     lensFrame.add(topBar);
 
     // Paper-thin cyan optical brow accent line
@@ -429,7 +430,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
       new THREE.BoxGeometry(0.46, 0.009, 0.036),
       cyanBrowAccentMat
     );
-    browGlowLine.position.set(0, 0.218, 0.002);
+    browGlowLine.position.set(0, 0.228, 0.002);
     lensFrame.add(browGlowLine);
 
     // Ultrathin bottom rim
@@ -437,7 +438,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
       new THREE.BoxGeometry(0.58, 0.02, 0.028),
       frameMat
     );
-    bottomBar.position.set(0, -0.195, 0);
+    bottomBar.position.set(0, -0.20, 0);
     lensFrame.add(bottomBar);
 
     // Sleek vertical side rims
@@ -468,7 +469,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
       new THREE.BoxGeometry(0.024, 0.026, 0.88),
       frameMat
     );
-    temple.position.set(xOffset > 0 ? 0.305 : -0.305, 0.06, -0.44);
+    temple.position.set(xOffset > 0 ? 0.305 : -0.305, 0.08, -0.44);
     lensFrame.add(temple);
 
     // Subtle metallic hinge pin with violet accent
@@ -487,7 +488,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
     new THREE.BoxGeometry(0.24, 0.026, 0.03),
     frameMat
   );
-  bridge.position.set(0, 0.08, 0.008);
+  bridge.position.set(0, 0.10, 0.008);
   glassesGroup.add(bridge);
 
   gearGroup.add(glassesGroup);
@@ -527,7 +528,7 @@ function attachModernCoderGear(character: THREE.Object3D) {
   const headphonesGroup = new THREE.Group();
   [-1, 1].forEach((dir) => {
     const cupGroup = new THREE.Group();
-    cupGroup.position.set(dir * 1.0, 1.02, 0.24);
+    cupGroup.position.set(dir * 0.98, 1.04, 0.18);
 
     // Compact over-ear cushion flush against side of head
     const cushion = new THREE.Mesh(
@@ -571,11 +572,11 @@ function attachModernCoderGear(character: THREE.Object3D) {
 
   // Low-profile matte-black headband
   const headband = new THREE.Mesh(
-    new THREE.TorusGeometry(1.06, 0.058, 16, 48, Math.PI),
+    new THREE.TorusGeometry(1.05, 0.058, 16, 48, Math.PI),
     cupOuterMat
   );
-  headband.position.set(0, 1.08, 0.18);
-  headband.scale.set(0.96, 1.18, 1);
+  headband.position.set(0, 1.10, 0.14);
+  headband.scale.set(0.95, 1.16, 1);
   headphonesGroup.add(headband);
 
   gearGroup.add(headphonesGroup);
@@ -770,6 +771,18 @@ const setCharacter = (
                     mat.roughness = 0.58;
                     mat.metalness = 0.06;
                     mat.envMapIntensity = 0.30;
+                  }
+                  // 6. Eyes (`EYEs001` / `EyesMaterial.001`) -> Crisp, bright sclera & natural iris
+                  else if (
+                    nodeName.includes("eye") ||
+                    matName.includes("eyesmaterial")
+                  ) {
+                    child.visible = true;
+                    mat.vertexColors = false;
+                    mat.color.set("#ffffff");
+                    mat.roughness = 0.18;
+                    mat.metalness = 0.0;
+                    mat.envMapIntensity = 0.45;
                   }
                   // 7. Mechanical Keyboard Base & Keycaps
                   else if (nodeName.includes("keyboard")) {

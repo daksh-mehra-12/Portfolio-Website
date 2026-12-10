@@ -2,13 +2,10 @@ import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { FiMail, FiDownload, FiCode } from "react-icons/fi";
 import "./styles/SocialIcons.css";
 import HoverLinks from "./HoverLinks";
-import { PROFILE_INFO, RESUME_FILE, triggerResumeDownload } from "../data/portfolioData";
+import { PROFILE_INFO, getResumeNewTabProps } from "../data/portfolioData";
 
-interface SocialIconsProps {
-  onOpenResume?: () => void;
-}
-
-const SocialIcons = (_props: SocialIconsProps) => {
+const SocialIcons = () => {
+  const resumeProps = getResumeNewTabProps();
   return (
     <div className="icons-section">
       <div className="social-icons" data-cursor="icons" id="social">
@@ -53,13 +50,11 @@ const SocialIcons = (_props: SocialIconsProps) => {
       </div>
 
       <a
-        href={RESUME_FILE.url}
-        download={RESUME_FILE.filename}
+        href={resumeProps.href}
+        target={resumeProps.target}
+        rel={resumeProps.rel}
         className="resume-button"
-        onClick={(e) => {
-          void triggerResumeDownload(e);
-        }}
-        aria-label="Download Daksh Mehra Resume PDF"
+        aria-label="Download Daksh Mehra Resume PDF in new tab"
         data-cursor="disable"
       >
         <HoverLinks text="RESUME" />

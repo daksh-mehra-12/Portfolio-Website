@@ -15,8 +15,7 @@ export function setCharTimeline(
     intensityIntervalId = null;
   }
 
-  const isDesktopLandscape =
-    window.innerWidth > 1024 && window.innerHeight <= 1100;
+  const isDesktopLandscape = window.innerWidth > 1024;
 
   let screenLight: any, monitor: any;
   character?.children.forEach((object: any) => {
@@ -109,13 +108,7 @@ export function setCharTimeline(
           { pointerEvents: "none", x: "-46%", delay: 2, duration: 5 },
           0
         )
-        .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0)
-        .fromTo(
-          ".what-box-in",
-          { opacity: 0.2 },
-          { opacity: 1, duration: 1.5, delay: 3.5 },
-          0
-        );
+        .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0);
 
       if (neckBone) {
         tl2.to(neckBone.rotation, { x: 0.6, delay: 2, duration: 3 }, 0);
@@ -141,13 +134,7 @@ export function setCharTimeline(
         .fromTo(
           ".character-model",
           { y: "0%" },
-          { y: "-115%", duration: 4, ease: "none", delay: 0.6 },
-          0
-        )
-        .fromTo(
-          ".whatIDO",
-          { y: 0, opacity: 1 },
-          { y: "-14%", opacity: 0, duration: 2.4, delay: 1.2 },
+          { y: "-115%", duration: 4, ease: "none", delay: 1.4 },
           0
         )
         .to(character.rotation, { x: -0.04, duration: 2, delay: 1 }, 0);
@@ -161,6 +148,7 @@ export function setCharTimeline(
         ".about-section",
         ".character-model",
         ".whatIDO",
+        ".what-box-in",
       ],
       {
         clearProps: "opacity,transform",

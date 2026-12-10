@@ -17,15 +17,16 @@ import {
 import "./styles/Contact.css";
 import {
   PROFILE_INFO,
-  RESUME_FILE,
-  triggerResumeDownload,
+  getResumeNewTabProps,
   getRecruiterSocialLinks,
   copyTextToClipboard,
   validateContactForm,
   ContactFormErrors,
 } from "../data/portfolioData";
+import { useLanguage } from "../context/LanguageContext";
 
 const Contact = () => {
+  const { t } = useLanguage();
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
@@ -36,6 +37,7 @@ const Contact = () => {
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
   const socialLinks = getRecruiterSocialLinks();
+  const resumeProps = getResumeNewTabProps();
 
   const handleCopy = async (text: string, type: string) => {
     await copyTextToClipboard(text);
@@ -100,29 +102,30 @@ const Contact = () => {
 
   return (
     <section
-      className="contact-section section-container"
+      className="contact-section section-container scroll-reveal-section"
       id="contact"
+      data-scroll-section="contact"
       data-testid="contact-section"
       aria-labelledby="contact-heading"
     >
       <div className="contact-container">
         <div className="contact-header">
           <span className="contact-kicker">
-            <FiBriefcase /> Open to Internships &amp; Software / AI Engineering Roles
+            <FiBriefcase /> {t.contact.kicker}
           </span>
           <h2 id="contact-heading">
-            Contact <span>Me</span>
+            {t.contact.titleMain} <span>{t.contact.titleAccent}</span>
           </h2>
-          <p className="contact-subtitle">
-            Looking to hire or collaborate on AI, Machine Learning, or Full-Stack Python projects? Send a message below or connect directly via email, LinkedIn, and GitHub.
-          </p>
+          <p className="contact-subtitle">{t.contact.subtitle}</p>
         </div>
 
         {/* Prominent Recruiter Quick-Action Bar: Copy Email + LinkedIn + GitHub */}
         <div className="recruiter-quick-bar" data-testid="recruiter-contact-bar">
           <div className="recruiter-email-spotlight">
             <div className="recruiter-email-meta">
-              <span className="recruiter-email-badge">Direct Recruiter Line</span>
+              <span className="recruiter-email-badge">
+                {t.contact.recruiterBadge}
+              </span>
               <a
                 href={`mailto:${PROFILE_INFO.email}`}
                 className="recruiter-email-address"
@@ -147,12 +150,12 @@ const Contact = () => {
                 {copiedType === "email-hero" ? (
                   <>
                     <FiCheck className="copy-cta-icon" />
-                    <span>Email Copied!</span>
+                    <span>{t.contact.emailCopied}</span>
                   </>
                 ) : (
                   <>
                     <FiCopy className="copy-cta-icon" />
-                    <span>Copy Email</span>
+                    <span>{t.contact.copyEmail}</span>
                   </>
                 )}
               </button>
@@ -165,7 +168,7 @@ const Contact = () => {
                 data-cursor="disable"
               >
                 <FiSend />
-                <span>Email Now</span>
+                <span>{t.contact.emailNow}</span>
               </a>
             </div>
           </div>
@@ -204,14 +207,14 @@ const Contact = () => {
         <div className="contact-main-grid">
           {/* Contact Details & Resume */}
           <div className="contact-info-panel">
-            <h3>Direct Contact Channels</h3>
+            <h3>{t.contact.directChannels}</h3>
 
             <div className="contact-channel-card" data-cursor="disable">
               <div className="channel-icon">
                 <FiMail />
               </div>
               <div className="channel-details">
-                <span className="channel-label">Official Email</span>
+                <span className="channel-label">{t.contact.officialEmail}</span>
                 <a href={`mailto:${PROFILE_INFO.email}`} className="channel-value">
                   {PROFILE_INFO.email}
                 </a>
@@ -225,7 +228,7 @@ const Contact = () => {
               >
                 {copiedType === "email" ? <FiCheck /> : <FiCopy />}
                 <span className="copy-btn-text">
-                  {copiedType === "email" ? "Copied" : "Copy Email"}
+                  {copiedType === "email" ? t.footer.copied : t.contact.copyEmail}
                 </span>
               </button>
             </div>
@@ -235,7 +238,7 @@ const Contact = () => {
                 <FiPhone />
               </div>
               <div className="channel-details">
-                <span className="channel-label">Phone / WhatsApp</span>
+                <span className="channel-label">{t.contact.phoneWhatsapp}</span>
                 <a href={`tel:${PROFILE_INFO.phone}`} className="channel-value">
                   {PROFILE_INFO.phone}
                 </a>
@@ -249,7 +252,7 @@ const Contact = () => {
               >
                 {copiedType === "phone" ? <FiCheck /> : <FiCopy />}
                 <span className="copy-btn-text">
-                  {copiedType === "phone" ? "Copied" : "Copy"}
+                  {copiedType === "phone" ? t.footer.copied : t.footer.copy}
                 </span>
               </button>
             </div>
@@ -259,27 +262,25 @@ const Contact = () => {
                 <FiMapPin />
               </div>
               <div className="channel-details">
-                <span className="channel-label">Location &amp; Institution</span>
+                <span className="channel-label">{t.contact.locationInst}</span>
                 <span className="channel-value">
-                  {PROFILE_INFO.location} &bull; JECRC Foundation
+                  {t.about.locationValue} &bull; JECRC Foundation
                 </span>
               </div>
             </div>
 
-            <h3 style={{ marginTop: "28px" }}>Official Resume &amp; Profiles</h3>
+            <h3 style={{ marginTop: "28px" }}>{t.contact.officialResumeProfiles}</h3>
             <div className="contact-social-row">
               <a
-                href={RESUME_FILE.url}
-                download={RESUME_FILE.filename}
-                onClick={(e) => {
-                  void triggerResumeDownload(e);
-                }}
+                href={resumeProps.href}
+                target={resumeProps.target}
+                rel={resumeProps.rel}
                 className="contact-social-btn contact-resume-highlight"
                 data-cursor="disable"
-                aria-label="Download Daksh Mehra Official Resume PDF"
+                aria-label="Download Daksh Mehra Official Resume PDF in new tab"
               >
                 <FiDownload />
-                <span>Download Official Resume (PDF)</span>
+                <span>{t.contact.downloadOfficialResume}</span>
                 <FiArrowUpRight />
               </a>
               <a
@@ -320,7 +321,7 @@ const Contact = () => {
 
           {/* Interactive Contact Me Form with Email & Message Validation */}
           <div className="contact-form-panel">
-            <h3>Send a Message</h3>
+            <h3>{t.contact.sendMessageTitle}</h3>
             <form
               onSubmit={handleSubmit}
               className="contact-form"
@@ -329,18 +330,18 @@ const Contact = () => {
             >
               <div className="form-group-row">
                 <div className="form-group">
-                  <label htmlFor="contact-name">Your Name</label>
+                  <label htmlFor="contact-name">{t.contact.yourName}</label>
                   <input
                     id="contact-name"
                     type="text"
-                    placeholder="Recruiter or Engineering Lead"
+                    placeholder={t.contact.namePlaceholder}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
                 <div className="form-group">
                   <label htmlFor="contact-email">
-                    Your Email <span className="required-star">*</span>
+                    {t.contact.yourEmail} <span className="required-star">*</span>
                   </label>
                   <input
                     id="contact-email"
@@ -381,11 +382,11 @@ const Contact = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="contact-subject">Subject</label>
+                <label htmlFor="contact-subject">{t.contact.subject}</label>
                 <input
                   id="contact-subject"
                   type="text"
-                  placeholder="Internship Opportunity / Project Inquiry"
+                  placeholder={t.contact.subjectPlaceholder}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                 />
@@ -394,7 +395,7 @@ const Contact = () => {
               <div className="form-group">
                 <div className="form-label-row">
                   <label htmlFor="contact-message">
-                    Message <span className="required-star">*</span>
+                    {t.contact.messageLabel} <span className="required-star">*</span>
                   </label>
                   <span
                     className={`form-char-hint ${
@@ -460,95 +461,13 @@ const Contact = () => {
                 data-cursor="disable"
                 data-testid="contact-submit-btn"
               >
-                <span>Send Message</span>
+                <span>{t.contact.sendBtn}</span>
                 <FiSend />
               </button>
-              <p className="form-note">
-                Validates your email and message before launching your default email client.
-              </p>
+              <p className="form-note">{t.contact.formNote}</p>
             </form>
           </div>
         </div>
-
-        {/* Footer */}
-        <footer className="portfolio-footer" data-testid="portfolio-footer">
-          <div className="footer-content">
-            <div className="footer-brand">
-              <h3>Daksh Mehra</h3>
-              <p>AI &amp; Data Science Student | JECRC Foundation, Jaipur</p>
-            </div>
-
-            <div className="footer-links" aria-label="Footer navigation">
-              <a href="#about" data-cursor="disable">About</a>
-              <a href="#work" data-cursor="disable">Projects</a>
-              <a href="#tech" data-cursor="disable">Skills</a>
-              <a href="#career" data-cursor="disable">Experience</a>
-              <a href="#contact" data-cursor="disable">Contact</a>
-              <a
-                href={RESUME_FILE.url}
-                download={RESUME_FILE.filename}
-                onClick={(e) => {
-                  void triggerResumeDownload(e);
-                }}
-                data-cursor="disable"
-              >
-                Download CV
-              </a>
-            </div>
-
-            <div
-              className="footer-social-icons"
-              data-testid="footer-social-icons"
-              aria-label="Social media profiles"
-            >
-              <a
-                href={PROFILE_INFO.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-icon-link"
-                aria-label="GitHub Profile"
-                title="GitHub — @daksh-mehra-12"
-                data-cursor="disable"
-              >
-                <FaGithub />
-              </a>
-              <a
-                href={PROFILE_INFO.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-icon-link"
-                aria-label="LinkedIn Profile"
-                title="LinkedIn — /in/daksh-mehra"
-                data-cursor="disable"
-              >
-                <FaLinkedinIn />
-              </a>
-              <a
-                href={PROFILE_INFO.socials.leetcode}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-icon-link"
-                aria-label="LeetCode Profile"
-                title="LeetCode — /u/CkddHtBNWB"
-                data-cursor="disable"
-              >
-                <FiCode />
-              </a>
-              <a
-                href={`mailto:${PROFILE_INFO.email}`}
-                className="footer-social-icon-link"
-                aria-label="Email Daksh Mehra"
-                title={`Email — ${PROFILE_INFO.email}`}
-                data-cursor="disable"
-              >
-                <FiMail />
-              </a>
-            </div>
-          </div>
-          <div className="footer-bottom">
-            <span>&copy; {new Date().getFullYear()} Daksh Mehra. All verified information is authentic.</span>
-          </div>
-        </footer>
       </div>
     </section>
   );

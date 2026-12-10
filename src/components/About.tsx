@@ -1,13 +1,19 @@
 import "./styles/About.css";
-import { PROFILE_INFO } from "../data/portfolioData";
+import { useLanguage } from "../context/LanguageContext";
 import { FiAward, FiBookOpen, FiCode, FiMapPin } from "react-icons/fi";
 
 const About = () => {
+  const { t } = useLanguage();
+
   return (
-    <div className="about-section" id="about">
+    <div
+      className="about-section scroll-reveal-section"
+      id="about"
+      data-scroll-section="about"
+    >
       <div className="about-me">
-        <h3 className="title">About Me</h3>
-        <p className="para">{PROFILE_INFO.aboutPara}</p>
+        <h3 className="title">{t.about.title}</h3>
+        <p className="para">{t.about.para}</p>
 
         <div className="about-highlights-grid">
           <div className="about-highlight-card" data-cursor="disable">
@@ -15,8 +21,8 @@ const About = () => {
               <FiBookOpen />
             </div>
             <div>
-              <h4>B.Tech AI &amp; Data Science</h4>
-              <p>JECRC Foundation, Jaipur (2023–2027)</p>
+              <h4>{t.about.btechTitle}</h4>
+              <p>{t.about.btechSub}</p>
             </div>
           </div>
 
@@ -25,9 +31,9 @@ const About = () => {
               <FiAward />
             </div>
             <div>
-              <h4>Academic Standing</h4>
+              <h4>{t.about.standingTitle}</h4>
               <p>
-                Current CGPA: <strong>8.47 / 10</strong>
+                {t.about.standingPrefix} <strong>8.54 / 10</strong>
               </p>
             </div>
           </div>
@@ -37,8 +43,8 @@ const About = () => {
               <FiCode />
             </div>
             <div>
-              <h4>Full-Stack &amp; ML Engineering</h4>
-              <p>FastAPI, Flask, React, Scikit-learn, SQLAlchemy</p>
+              <h4>{t.about.fullstackTitle}</h4>
+              <p>{t.about.fullstackSub}</p>
             </div>
           </div>
 
@@ -47,8 +53,8 @@ const About = () => {
               <FiMapPin />
             </div>
             <div>
-              <h4>Location</h4>
-              <p>{PROFILE_INFO.location}</p>
+              <h4>{t.about.locationTitle}</h4>
+              <p>{t.about.locationValue}</p>
             </div>
           </div>
         </div>
@@ -58,4 +64,3 @@ const About = () => {
 };
 
 export default About;
-
